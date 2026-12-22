@@ -1,0 +1,6 @@
+.venv/
+node_modules/
+data/raw/
+video/review/
+test-results/
+__pycache__/
