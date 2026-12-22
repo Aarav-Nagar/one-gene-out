@@ -33,14 +33,14 @@ const DRAWINGS = {
     ].join(''),
   },
   'tdc-1': {
-    label: 'Two drawn worms touched near the head and backing away. The normal one holds its head still. The tdc-1 mutant keeps swinging its head.',
-    caption: 'Drawing, not data: touched near the front, both back away; only the normal worm stops swinging its head.',
+    label: 'Two drawn worms touched near the head. The normal one holds its head still. The tdc-1 mutant keeps swinging its head.',
+    caption: 'Drawing, not data: touched near the front, a normal worm holds its head still; tdc-1 mutants have trouble doing this.',
     svg: [
       text(2, 28, 'normal'), body(worm(92, 24, 190, 16, 1.25, 6)),
-      arrow('M112 3v12m-4-4 4 4 4-4'), arrow('M292 24h32m-7-6 7 6-7 6'),
+      arrow('M112 3v12m-4-4 4 4 4-4'),
       text(2, 82, 'tdc-1', 'font-style="italic"'),
       ghost(worm(92, 76, 190, 16, 1.25, 6, -15)), ghost(worm(92, 76, 190, 16, 1.25, 6, 15)), body(worm(92, 76, 190, 16, 1.25, 6)),
-      arrow('M112 52v10m-4-4 4 4 4-4'), arrow('M292 76h32m-7-6 7 6-7 6'),
+      arrow('M112 52v10m-4-4 4 4 4-4'),
       arrow('M84 62q-13 14 0 28m-7-3 7 3 1-8M77 65l7-3 1 8', MARK),
     ].join(''),
   },

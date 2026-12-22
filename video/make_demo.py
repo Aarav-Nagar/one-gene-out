@@ -187,6 +187,7 @@ with sync_playwright() as p:
     browser.close()
 server.shutdown()
 assert not errors, errors
+print('starts', [(i, round(t, 2), flat[i][0][:28]) for i, t in enumerate(starts)])
 
 import imageio_ffmpeg
 

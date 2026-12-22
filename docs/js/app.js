@@ -190,7 +190,7 @@ async function start() {
     box.hidden = false;
     box.replaceChildren(
       el('h2', {}, n.name),
-      el('p', {}, `A ${TYPE[n.type]}. Messenger: ${messengerText(n)}.`),
+      el('p', {}, `${n.type === 'inter' ? 'An' : 'A'} ${TYPE[n.type]}. Messenger: ${messengerText(n)}.`),
       el('p', {}, state.gene ? el('b', {}, `With ${state.gene.id} off it ${state.effects[i] === 'none' ? 'is unchanged' : EFFECT[state.effects[i]]}.`) : 'Normal worm.'),
       el('p', { class: 'small' }, 'Number in brackets: size of the connection, in electron-microscope slices.'),
       ...partnerList('Sends chemical connections to', sends),
