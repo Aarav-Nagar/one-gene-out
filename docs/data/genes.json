@@ -1,5 +1,6 @@
 {
   "refs": {
+    "jorgensen2005": { "short": "Jorgensen, 2005", "title": "GABA", "where": "WormBook (summary read on PubMed)", "url": "https://pubmed.ncbi.nlm.nih.gov/18050397/" },
     "jin1999": { "short": "Jin and others, 1999", "title": "The Caenorhabditis elegans gene unc-25 encodes glutamic acid decarboxylase and is required for synaptic transmission but not synaptic development", "where": "Journal of Neuroscience", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6782196/" },
     "mcintire1993": { "short": "McIntire and others, 1993", "title": "Genes required for GABA function in Caenorhabditis elegans", "where": "Nature (summary read on PubMed)", "url": "https://pubmed.ncbi.nlm.nih.gov/8332190/" },
     "mcintire1997": { "short": "McIntire and others, 1997", "title": "Identification and characterization of the vesicular GABA transporter", "where": "Nature (summary read on PubMed)", "url": "https://pubmed.ncbi.nlm.nih.gov/9349821/" },
@@ -21,7 +22,7 @@
       "job": "UNC-25 is the enzyme that makes GABA. Without it the worm has no GABA at all.",
       "real": [
         { "text": "Touch a normal worm and it backs away. Touch an unc-25 mutant and it shrinks: the muscles on both sides of its body tighten at once.", "refs": ["jin1999"] },
-        { "text": "It is also constipated, because the gut muscles that need GABA do not contract.", "refs": ["jin1999", "mcintire1993"] }
+        { "text": "It is also constipated, because the gut muscles that need GABA do not contract.", "refs": ["jin1999", "jorgensen2005"] }
       ],
       "gap": "The map shows which connections go from GABA neurons to muscles, but not that GABA relaxes a body muscle and squeezes a gut muscle. That depends on the receptor on the receiving cell, which the map does not record.",
       "gapRefs": ["mullen2006"]
@@ -41,7 +42,7 @@
       "real": [
         { "text": "eat-4 mutants feed poorly, respond weakly to a touch on the nose and search for food abnormally. Glutamate signalling is defective while the neurons seem otherwise to work.", "refs": ["lee1999"] }
       ],
-      "gap": "Glutamate can excite one cell and inhibit another, depending on the receptor. The map cannot say which way each lost connection pushed.",
+      "gap": "On the map a large share of the routes from the senses lose their messenger, yet the real mutant lives and most of what its neurons do seems unaffected. The map counts connections, not behaviour.",
       "gapRefs": ["lee1999"]
     },
     {
@@ -50,7 +51,7 @@
       "real": [
         { "text": "Mutants that keep only a trace of the enzyme are uncoordinated, small and slow to grow.", "refs": ["rand1984"] }
       ],
-      "gap": "The map shows the loss if every cholinergic neuron had none. The worms that have been studied are alive because their mutations do not remove everything.",
+      "gap": "The map assumes every cholinergic neuron has none. The worms in this study still had a little of the enzyme left, so they are not the same case.",
       "gapRefs": ["rand1984"]
     },
     {
