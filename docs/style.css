@@ -67,6 +67,9 @@ canvas { display: block; width: 100%; border-radius: 6px; background: #c9d2d0; c
 .k-borrow { fill: #fff; stroke: var(--borrow); stroke-width: 2; stroke-dasharray: 3 2.5; }
 .k-eLost { stroke: var(--lost); stroke-width: 2.5; }
 .k-ePart { stroke: var(--part); stroke-width: 2.5; stroke-dasharray: 6 4; }
+.k-eBorrow { stroke: var(--borrow); stroke-width: 1.5; stroke-dasharray: 2 3; }
+.k-eOut { stroke: var(--ink); stroke-width: 2.5; }
+.k-eIn { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 9 3 2 3; }
 .k-muscle { fill: #7f9290; }
 .check { display: flex; gap: 8px; align-items: flex-start; font-size: 0.95rem; margin: 8px 0; }
 .check input { width: 18px; height: 18px; margin: 2px 0 0; flex: none; }

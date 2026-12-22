@@ -55,3 +55,8 @@ their outputs?
 
 A route on a wiring diagram is not a signal. The diagram has no synapse signs, strengths in
 time, neuropeptides or extrasynaptic signalling, and comes from very few animals.
+
+## Changes after the fact
+
+* The two checks with routes of up to 4 connections (`upTo4`, `muscle4`) used 1,000 draws, not
+  10,000, to keep the run time near a minute. The primary result and the other checks use 10,000.

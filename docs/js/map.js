@@ -142,12 +142,12 @@ export function createMap(canvas, data, { kind, onPick }) {
     stroke(groups.quiet, '#3d5960', (small ? 0.035 : 0.06) * fade, 0.7);
     const weight = n => Math.max(small ? 0.07 : 0.13, Math.min(0.75, (small ? 45 : 130) / Math.max(1, n)));
     const hitCount = groups.lost.length + groups.partial.length + groups.borrows.length;
-    const styles = { lost: [LOST, [], 1.3], partial: [PART, [6, 4], 1.2], borrows: [BORROW, [2, 3], 1.1] };
+    const styles = { lost: [LOST, [], 1.3], partial: [PART, [6, 4], 1.2], borrows: [BORROW, [2, 3], 0.9] };
     for (const [name, [color, dash, width]] of Object.entries(styles)) {
       if (!groups[name].length) continue;
       // While going quiet, a connection is drawn in full ink and drains into its new style.
       if (progress < 1) stroke(groups[name], INK, weight(hitCount) * (1 - progress), 1.6);
-      stroke(groups[name], color, weight(hitCount) * progress * fade, small ? 0.8 : width, dash);
+      stroke(groups[name], color, weight(hitCount) * progress * fade * (name === 'borrows' ? 0.55 : 1), small ? 0.8 : width, dash);
     }
     if (progress < 1) {
       ctx.globalAlpha = 1 - progress; ctx.setLineDash([]); ctx.fillStyle = INK;
@@ -182,7 +182,7 @@ export function createMap(canvas, data, { kind, onPick }) {
     if (selected != null) {
       const mine = data.chem.filter(([a, b]) => (a === selected || b === selected) && a < nodes && b < nodes);
       stroke(mine.filter(([a]) => a === selected), INK, 0.85, small ? 0.9 : 1.6);
-      stroke(mine.filter(([a]) => a !== selected), BORROW, 0.7, small ? 0.8 : 1.3, [2, 3]);
+      stroke(mine.filter(([a]) => a !== selected), INK, 0.7, small ? 0.8 : 1.3, [9, 3, 2, 3]);
       ctx.setLineDash([]); ctx.globalAlpha = 1;
       partners = new Set(mine.flatMap(([a, b]) => [a, b]));
     }

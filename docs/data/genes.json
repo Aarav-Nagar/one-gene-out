@@ -1,5 +1,7 @@
 {
   "refs": {
+    "reiner1995": { "short": "Reiner and Thomas, 1995", "title": "Reversal of a muscle response to GABA during C. elegans male development", "where": "Journal of Neuroscience", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6577681/" },
+    "smith2019": { "short": "Smith and others, 2019", "title": "Strengths and limitations of morphological and behavioral analyses in detecting dopaminergic deficiency in Caenorhabditis elegans", "where": "Neurotoxicology", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6751008/" },
     "jorgensen2005": { "short": "Jorgensen, 2005", "title": "GABA", "where": "WormBook (summary read on PubMed)", "url": "https://pubmed.ncbi.nlm.nih.gov/18050397/" },
     "jin1999": { "short": "Jin and others, 1999", "title": "The Caenorhabditis elegans gene unc-25 encodes glutamic acid decarboxylase and is required for synaptic transmission but not synaptic development", "where": "Journal of Neuroscience", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6782196/" },
     "mcintire1993": { "short": "McIntire and others, 1993", "title": "Genes required for GABA function in Caenorhabditis elegans", "where": "Nature (summary read on PubMed)", "url": "https://pubmed.ncbi.nlm.nih.gov/8332190/" },
@@ -19,9 +21,10 @@
   "genes": [
     {
       "id": "unc-25", "protein": "UNC-25", "removes": ["gaba"], "analysis": "gaba",
+      "borrowNote": "neurons that only borrow GABA have none to borrow",
       "job": "UNC-25 is the enzyme that makes GABA. Without it the worm has no GABA at all.",
       "real": [
-        { "text": "Touch a normal worm and it backs away. Touch an unc-25 mutant and it shrinks: the muscles on both sides of its body tighten at once.", "refs": ["jin1999"] },
+        { "text": "unc-25 mutants are shrinkers: the muscles along the back and belly of the body tighten at the same time, so the worm shortens.", "refs": ["jin1999"] },
         { "text": "It is also constipated, because the gut muscles that need GABA do not contract.", "refs": ["jin1999", "jorgensen2005"] }
       ],
       "gap": "The map shows which connections go from GABA neurons to muscles, but not that GABA relaxes a body muscle and squeezes a gut muscle. That depends on the receptor on the receiving cell, which the map does not record.",
@@ -29,9 +32,11 @@
     },
     {
       "id": "unc-47", "protein": "UNC-47", "removes": ["gaba"], "analysis": "gaba",
+      "borrowNote": "neurons that only borrow GABA are affected differently: GABA is made but not released normally, and some stain for more or less of it",
       "job": "UNC-47 is the pump that loads GABA into vesicles, the tiny bubbles a neuron releases. GABA is still made but not properly sent.",
       "real": [
-        { "text": "unc-47 was found in a screen for worms whose GABA-controlled behaviours fail. It is needed for normal GABA release.", "refs": ["mcintire1993", "mcintire1997"] }
+        { "text": "unc-47 was found in a screen for worms whose GABA-controlled behaviours fail. It is needed for normal GABA release.", "refs": ["mcintire1993", "mcintire1997"] },
+        { "text": "It is one of the genes needed for the gut muscles that push out waste. In adult males it is also needed to relax a small ring of muscle, and without it they are constipated.", "refs": ["reiner1995"] }
       ],
       "gap": "The map gives the same prediction as for unc-25. It cannot tell a neuron that never made GABA from one that made it and could not send it.",
       "gapRefs": ["gendrel2016"]
@@ -78,7 +83,8 @@
       "job": "CAT-2 is the enzyme for the main step in making dopamine.",
       "real": [
         { "text": "A normal worm slows down when it reaches its food, bacteria. cat-2 mutants in the original study did not slow down the same way, and added dopamine restored it.", "refs": ["sawin2000"] },
-        { "text": "The loss is not complete: a later paper notes that cat-2 mutants still have about 30 to 40% of normal dopamine.", "refs": ["baidya2014"] }
+        { "text": "Researchers disagree here: a 2019 study found that cat-2 mutants slowed on food almost as much as normal worms, perhaps because of differences in lab methods.", "refs": ["smith2019"] },
+        { "text": "The loss of dopamine is not complete: a later paper notes that cat-2 mutants still have about 30 to 40% of normal dopamine.", "refs": ["baidya2014"] }
       ],
       "gap": "The map shows dopamine neurons losing wired connections. Dopamine also acts at a distance, and the mutant may keep some dopamine, which this all-or-nothing picture ignores.",
       "gapRefs": ["bentley2016", "baidya2014"]

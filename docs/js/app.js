@@ -89,13 +89,18 @@ async function start() {
     const parts = [el('i', {}, gene.id), ' off: '];
     if (k.chem.lost) {
       parts.push(el('b', {}, `${fmt(k.chem.lost)} of ${fmt(k.chem.total)} chemical connections (${pct(k.chem.lost, k.chem.total)})`),
-        ` are left with no messenger, sent by ${plural(k.neurons.lost, 'neuron')} that had only ${what}.`);
+        ` are left with no messenger, sent by ${plural(k.neurons.lost, 'neuron')} that had only ${what}`);
     } else {
-      parts.push(el('b', {}, 'no connection is left without a messenger'), '.');
+      parts.push(el('b', {}, 'no connection is left without a messenger'));
     }
+    // One sentence: the other groups follow as short clauses.
     if (k.neurons.partial) {
-      parts.push(` ${plural(k.neurons.partial, 'neuron')} ${k.neurons.partial === 1 ? 'loses' : 'lose'} ${what} but ${k.neurons.partial === 1 ? 'keeps' : 'keep'} another messenger (${plural(k.chem.partial, 'connection')}).`);
+      parts.push(`; ${plural(k.neurons.partial, 'neuron')} ${k.neurons.partial === 1 ? 'loses' : 'lose'} ${what} but ${k.neurons.partial === 1 ? 'keeps' : 'keep'} another (${plural(k.chem.partial, 'connection')})`);
     }
+    if (k.neurons.borrows) {
+      parts.push(`; ${plural(k.neurons.borrows, 'neuron')} that only ${k.neurons.borrows === 1 ? 'borrows' : 'borrow'} it ${k.neurons.borrows === 1 ? 'is' : 'are'} counted apart (${plural(k.chem.borrows, 'connection')})`);
+    }
+    parts.push('.');
     out.replaceChildren(...parts);
   }
 
@@ -119,7 +124,9 @@ async function start() {
     const add = (n, text) => tally.append(el('dt', {}, fmt(n)), el('dd', {}, text));
     add(k.neurons.lost, 'neurons lose their only messenger');
     add(k.neurons.partial, 'neurons lose one and keep another');
-    if (k.neurons.borrows) add(k.neurons.borrows, `neurons that borrow it go without (${fmt(k.chem.borrows)} connections)`);
+    if (k.neurons.borrows) {
+      add(k.neurons.borrows, `${gene.borrowNote || 'neurons that only borrow it are also affected'} (${fmt(k.chem.borrows)} connections)`);
+    }
     add(k.toNeuron.lost, `of ${fmt(k.toNeuron.total)} neuron-to-neuron connections left with none`);
     add(k.toMuscle.lost, `of ${fmt(k.toMuscle.total)} neuron-to-muscle connections left with none`);
     add(0, `of ${fmt(k.gapTotal)} gap junctions changed`);
@@ -228,6 +235,8 @@ async function start() {
   maps.forEach(m => m.layout());
   width = $('head').clientWidth;
   choose(genes.genes[0]);
+  // Where a neuron is drawn in the head view; the browser test clicks it.
+  window.oneGeneOut = { spot: name => maps[0].position(byName.get(name)) };
   document.body.dataset.ready = 'true';
 }
 

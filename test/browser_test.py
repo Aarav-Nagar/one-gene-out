@@ -28,11 +28,11 @@ def main():
         # Opens with one gene already off and a one-sentence result.
         result = page.locator("#result")
         expect(result).to_contain_text("unc-25 off: 325 of 4,879 chemical connections (6.7%)")
-        expect(page.locator("#gene")).to_contain_text("shrinks")
+        expect(page.locator("#gene")).to_contain_text("shrinkers")
 
         click(page, ".genes label:has-text('eat-4')")
         expect(result).to_contain_text("eat-4 off: 1,032 of 4,879")
-        expect(result).to_contain_text("15 neurons lose glutamate but keep another")
+        expect(result).to_contain_text("15 neurons lose glutamate but keep another (302 connections)")
         click(page, ".genes label:has-text('tdc-1')")
         expect(result).to_contain_text("no connection is left without a messenger")
 
@@ -44,9 +44,20 @@ def main():
         click(page, "#find button")
         expect(page.locator("#selected")).to_contain_text("No neuron is called")
 
-        # Clicking a dot on the map selects that neuron.
-        page.evaluate("scrollTo(0, 0)")
-        page.locator("#head").focus()
+        # Clicking a dot on the map selects that neuron. The dot is found through the map itself.
+        page.fill("#q", "RMED")
+        click(page, "#find button")
+        canvas = page.locator("#head")
+        canvas.scroll_into_view_if_needed()
+        spot = page.evaluate("window.oneGeneOut.spot('RMED')")
+        click(page, "#selected button:has-text('Close neuron')")
+        canvas.scroll_into_view_if_needed()
+        canvas.click(position={"x": spot[0], "y": spot[1]})
+        expect(page.locator("#selected h2")).to_have_text("RMED")
+        page.keyboard.press("Escape")
+
+        # The keyboard can step along the body.
+        canvas.focus()
         page.keyboard.press("ArrowRight")
         first = page.locator("#selected h2").inner_text()
         page.keyboard.press("ArrowRight")

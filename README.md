@@ -1,8 +1,8 @@
 # One Gene Out
 
 Switch off one gene and see which connections in a mapped nervous system lose their chemical
-messenger. The animal is the hermaphrodite worm *C. elegans*: 302 neurons, every connection
-charted. A teaching model, not a medical tool; it says nothing about treating human disease.
+messenger. The animal is the hermaphrodite worm *C. elegans*: 302 neurons, with a published
+wiring map. A teaching model, not a medical tool; it says nothing about treating human disease.
 
 ![The wiring map with unc-25 switched off](docs/screenshot.png)
 
@@ -36,7 +36,9 @@ npm run analysis                   # writes docs/data/results.json
 
 ## Results
 
-What each gene removes (4,879 chemical connections in all):
+What each gene removes (4,879 chemical connections in all). The last column counts only neurons
+that *make* the messenger. Neurons that only borrow it (ALA, AVF and AVJ for GABA, for example)
+are reported separately in the app: 237 more connections for GABA, 168 for serotonin.
 
 | Gene | Messenger | Neurons losing their only one | Keeping another | Connections left with none |
 |---|---|---|---|---|
@@ -61,10 +63,10 @@ connections) by more than silencing as many random neurons? 10,000 seeded draws 
 
 **Answer:** against random neurons of the same kind, no messenger clears the pre-set bar of
 p < 0.01 (0.05 divided by five tests). Glutamate beats neurons drawn from anywhere, but not
-neurons of its own kind, so its effect is explained by which kinds of neurons use it.
+neurons of its own kind, which is consistent with the effect coming from the kinds of neurons that use it.
 This is not stable for acetylcholine: it clears the bar when routes are limited to 2
 connections (p = 0.0039) and when neurons keeping a second messenger are cut too
-(p = 0.006). All checks are on the page and in `docs/data/results.json`.
+(p = 0.006), that is, in 2 of the 5 checks. All checks are on the page and in `docs/data/results.json`.
 
 ## Sources
 
@@ -92,7 +94,8 @@ The papers behind each gene's behaviour are linked in the app and listed in
 ## Limits
 
 A wiring map is not activity. Whether a synapse excites or inhibits depends on receptors.
-The map comes from very few animals with some gaps filled by estimate. Extrasynaptic and
+The map comes from very few animals, and parts are estimates: Cook et al. added 45% of neuron-to-muscle
+connections, and 3.6% of non-pharyngeal neuron-to-neuron ones, by extrapolation. Extrasynaptic and
 neuropeptide signalling are missing, and mutants can compensate during development. Muscle
 positions are placed by rule; neuron dots are straightened and nudged apart.
 
@@ -110,5 +113,5 @@ Claude Code wrote the code, tests, text and video at Aarav Nagar's request.
 6. **What was tested?** Whether a messenger's neurons matter more to sensory-to-motor routes than random ones.
 7. **Why two kinds of random neurons?** Neurons of different kinds sit in different places. Comparing like with like is fairer.
 8. **What was found?** No messenger clearly beat random neurons of the same kind, with one result that depends on choices.
-9. **Why does GABA barely change routes but make worms shrink?** GABA neurons mostly drive muscles, not other neurons.
+9. **Why does GABA barely change routes but make worms shrink?** Few short sensory-to-motor routes run through GABA neurons' outputs, and shrinking happens at the muscles, which this route count does not measure.
 10. **What can this not tell you?** How a real worm behaves. That comes from experiments on real worms.
