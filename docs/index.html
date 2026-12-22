@@ -14,26 +14,28 @@
 <a class="skip" href="#find">Skip to the neuron search</a>
 <header class="top">
   <h1>One Gene Out</h1>
-  <p>The worm <i>C.&nbsp;elegans</i> has 302 neurons (nerve cells), and scientists have charted how they connect. Switch off one gene and see which connections lose their messenger, the chemical one neuron sends to the next.</p>
+  <p id="intro">The worm <i>C.&nbsp;elegans</i> has 302 neurons (nerve cells), and scientists have charted how they connect. Switch off one gene and see which connections lose their messenger, the chemical one neuron sends to the next.</p>
 </header>
 
 <main>
   <fieldset class="genes" id="genes">
-    <legend>Gene switched off</legend>
+    <legend>Switch off a gene</legend>
   </fieldset>
 
-  <p class="result" id="result" role="status">Loading the wiring map…</p>
+  <div class="headline" role="status">
+    <p class="result" id="result">Loading the wiring map…</p>
+    <p class="note" id="note"></p>
+  </div>
 
   <div class="bench">
     <div class="scope">
-      <figure class="view">
-        <figcaption><b>Whole worm</b>, about 1&nbsp;mm long, drawn thicker than life. The box marks the head view.</figcaption>
+      <figure class="view" id="wholeFig">
+        <figcaption><span><b>Whole worm</b>, about 1&nbsp;mm long, <span id="scale">drawn to scale</span>. The box is enlarged as the head view.</span> <button type="button" class="link" id="replay">Play the change again</button></figcaption>
         <canvas id="whole" role="img" aria-label="Wiring map of the whole worm. The same information is in the neuron table below."></canvas>
       </figure>
-      <figure class="view">
-        <figcaption><b>Head</b>, seen from the side. Most of the neurons are packed here.</figcaption>
+      <figure class="view" id="headFig">
+        <figcaption><b>Head</b>, straightened and enlarged. Most of the neurons are packed here. Click one.</figcaption>
         <canvas id="head" tabindex="0" role="application" aria-label="Wiring map of the head. Use arrow keys to step from neuron to neuron, head to tail." aria-describedby="selected"></canvas>
-      </figure>
       <ul class="key" aria-label="Key">
         <li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="4.5" class="k-none"/></svg>Unchanged neuron</li>
         <li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" class="k-lost"/><path d="M6 14 14 6" class="k-slash"/></svg>Loses its only messenger</li>
@@ -44,25 +46,30 @@
         <li><svg viewBox="0 0 28 20" aria-hidden="true"><path d="M1 10H27" class="k-eBorrow"/></svg>Connection from a borrower</li>
         <li><svg viewBox="0 0 28 20" aria-hidden="true"><path d="M1 10H27" class="k-eOut"/></svg>Chosen neuron sends</li>
         <li><svg viewBox="0 0 28 20" aria-hidden="true"><path d="M1 10H27" class="k-eIn"/></svg>Chosen neuron receives</li>
+        <li><svg viewBox="0 0 28 20" aria-hidden="true"><path d="M1 10H17" class="k-eLost"/><path d="M18 4V16" class="k-eLost"/></svg>A signal that is no longer sent</li>
         <li><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="8" width="16" height="4" rx="2" class="k-muscle"/></svg>Muscle (placed by rule, not measured)</li>
       </ul>
       <label class="check"><input type="checkbox" id="gaps"> Show gap junctions, the direct electrical links. This model never changes them.</label>
+      </figure>
     </div>
 
-    <aside class="notes">
-      <form class="find" id="find" role="search">
-        <label for="q">Find a neuron</label>
-        <span><input id="q" name="q" list="names" autocomplete="off" spellcheck="false" placeholder="Try AVAL or DD1…"><button>Show</button></span>
-        <datalist id="names"></datalist>
-      </form>
-      <section id="selected" aria-live="polite" hidden></section>
-      <section id="gene" aria-label="About the switched-off gene"></section>
+    <aside class="side">
+      <div id="finder">
+        <form class="find" id="find" role="search">
+          <label for="q">Find a neuron</label>
+          <span><input id="q" name="q" list="names" autocomplete="off" spellcheck="false" placeholder="Try AVAL or DD1…"><button>Show</button></span>
+          <datalist id="names"></datalist>
+        </form>
+        <section id="selected" aria-live="polite" hidden></section>
+      </div>
+      <section id="real" aria-label="What real mutants do"></section>
+      <section id="gene" aria-label="What the map predicts"></section>
     </aside>
   </div>
 
   <section class="analysis" id="analysis">
     <h2>Does losing a messenger break more routes than bad luck would?</h2>
-    <p>A <dfn>route</dfn> here is a chain of up to three chemical connections from a sensory neuron (one that feels the world) to a motor neuron (one that drives muscles). For each messenger we cut the outputs of every neuron left with nothing to send, and counted the routes lost. Then we cut the same number of randomly chosen neurons, 10,000 times. The question and the method were written down before any route was counted.</p>
+    <p>A <dfn>route</dfn> here is a chain of up to three chemical connections from a sensory neuron (one that feels the world) to a motor neuron (one that drives muscles). For each messenger we cut the outputs of every neuron left with nothing to send, and counted the routes lost. Then we cut the same number of randomly chosen neurons, 10,000 times, in two ways: picked from anywhere, and <dfn>of the same kind</dfn>, which means matching the real set’s mix of neuron classes (sensory, interneuron, motor, pharynx) and roughly how many outputs each has. The question and the method were written down before any route was counted.</p>
     <p class="verdict" id="verdict"></p>
     <div id="chart"></div>
     <p class="small">The <dfn>p value</dfn> is the share of random draws that broke at least as many routes as the real set. With several messengers tested, only p below <span id="bar"></span> is called clear.</p>
@@ -87,8 +94,10 @@
     <ul>
       <li>Wiring: <a href="https://wormwiring.org/pages/adjacency.html">Cook and others, 2019</a>, adult hermaphrodite (the self-fertilising sex), corrected tables of July 2020. It has 4,879 chemical connections; the paper’s text says 4,887, and we use the published table.</li>
       <li>Messengers: <a href="https://elifesciences.org/articles/95402">Wang and others, 2024</a>, Supplementary file 2. Who makes GABA: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5065314/">Gendrel and others, 2016</a>.</li>
-      <li>Positions: the Virtual Worm cell bodies as distributed with <a href="https://github.com/openworm/c302">OpenWorm c302</a>. We straightened the body and nudged overlapping dots apart so each can be clicked.</li>
+      <li>Positions: the Virtual Worm cell bodies as distributed with <a href="https://github.com/openworm/c302">OpenWorm c302</a>. The whole-worm view keeps the model’s gentle bend; the head view is straightened and overlapping dots are nudged apart. The outline, pharynx and gut are drawn by hand, and muscles are placed by rule.</li>
     </ul>
+    <h3>Who the wiring data belong to</h3>
+    <p>The wiring data belong to Cook and others, 2019. WormWiring states no open licence for them. The same table is also distributed by OpenWorm in its <a href="https://github.com/openworm/ConnectomeToolbox/tree/ffe570268b7cffb9329cd009a1bb37d60db2d465/cect/data">ConnectomeToolbox</a>; the file there is identical to the one we used. This project’s MIT licence covers its code only, not the data. We will remove the data if the authors ask.</p>
     <h3>Method</h3>
     <p>A <dfn>chemical synapse</dfn> is a place where one neuron releases a messenger onto another cell. A <dfn>connection</dfn> here is one such pair of cells, however many synapses they share. A gene is switched off by removing its messenger from the neurons that make it. A connection goes quiet only if its sender has no other messenger in the table.</p>
     <h3>Limits</h3>

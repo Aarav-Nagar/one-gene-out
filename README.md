@@ -12,7 +12,7 @@ wiring map. A teaching model, not a medical tool; it says nothing about treating
 python -m http.server -d docs      # then open http://localhost:8000
 npm test                           # data, model and analysis tests (Node 22)
 pip install -r requirements-test.txt && playwright install chromium
-python test/browser_test.py        # main path, search, 320 px, keyboard
+python test/browser_test.py        # main path, search, layout, 320 px, keyboard
 ```
 
 Rebuild the data (needs `pip install -r requirements.txt` and a network connection):
@@ -78,6 +78,19 @@ connections (p = 0.0039) and when neurons keeping a second messenger are cut too
 | [OpenWorm c302](https://github.com/openworm/c302) cell files (Virtual Worm positions) | positions | commit `d542a44`, MIT | all 302, in name order: `3ad1041eb9b79375b81f67c0a8701493f194c6f8a6f8caf3aebec30f0bdf708c` |
 | [Gendrel et al. 2016](https://doi.org/10.7554/eLife.17686) | which neurons make GABA | CC BY | not downloaded as data |
 
+### Who the wiring data belong to
+
+* The wiring data belong to **Cook et al. 2019**.
+* WormWiring states **no open licence** for them.
+* The same table is distributed by OpenWorm in
+  [openworm/ConnectomeToolbox](https://github.com/openworm/ConnectomeToolbox), an MIT-licensed
+  repository (`cect/data/`). At commit `ffe570268b7cffb9329cd009a1bb37d60db2d465` its file
+  `SI 5 Connectome adjacency matrices, corrected July 2020.xlsx` is byte-identical to the one
+  we download from WormWiring (SHA-256
+  `1f4fdbf84746b69b49a8da0816f52787860ce349b638dce37924ba80f90c70c9`, checked 22 December 2026).
+* **Our MIT licence covers our code only, not the data.**
+* We will remove the data if the authors ask.
+
 The raw files are not redistributed here. `docs/data/worm.json` is a derived table: cell
 names, types, messengers, positions and connection weights. The fonts are Atkinson
 Hyperlegible Next (SIL OFL, `docs/fonts/OFL.txt`).
@@ -89,7 +102,8 @@ table gives exactly 1,447). We use the corrected matrices. GABA: 26 neurons from
 work plus the RIB pair added by Gendrel et al.
 
 The papers behind each gene's behaviour are linked in the app and listed in
-`docs/data/genes.json`. Where only a paper's summary could be opened, the app says so.
+`docs/data/genes.json`. Where only a paper's abstract could be read, the app says
+"only the abstract read" next to that source.
 
 ## Limits
 
@@ -97,7 +111,10 @@ A wiring map is not activity. Whether a synapse excites or inhibits depends on r
 The map comes from very few animals, and parts are estimates: Cook et al. added 45% of neuron-to-muscle
 connections, and 3.6% of non-pharyngeal neuron-to-neuron ones, by extrapolation. Extrasynaptic and
 neuropeptide signalling are missing, and mutants can compensate during development. Muscle
-positions are placed by rule; neuron dots are straightened and nudged apart.
+positions are placed by rule. The body outline is drawn by hand to fit the positions, not
+measured; the small whole-worm picture is drawn thicker than life when the screen is narrow
+(the page says so); the head view is straightened and dots are nudged apart. The two little
+worm drawings (unc-25 and tdc-1) are illustrations of published behaviour, not data.
 
 ## AI disclosure
 

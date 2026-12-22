@@ -27,14 +27,15 @@ def main():
 
         # Opens with one gene already off and a one-sentence result.
         result = page.locator("#result")
-        expect(result).to_contain_text("unc-25 off: 325 of 4,879 chemical connections (6.7%)")
-        expect(page.locator("#gene")).to_contain_text("shrinkers")
+        expect(result).to_contain_text("Without unc-25, 28 neurons lose their only known messenger.")
+        expect(result).to_contain_text("325 of 4,879 chemical connections (6.7%) go quiet.")
+        expect(page.locator("#real")).to_contain_text("shrinkers")
 
         click(page, ".genes label:has-text('eat-4')")
-        expect(result).to_contain_text("eat-4 off: 1,032 of 4,879")
-        expect(result).to_contain_text("15 neurons lose glutamate but keep another (302 connections)")
+        expect(result).to_contain_text("1,032 of 4,879")
+        expect(page.locator("#note")).to_contain_text("15 neurons lose glutamate but keep another messenger (302 connections)")
         click(page, ".genes label:has-text('tdc-1')")
-        expect(result).to_contain_text("no connection is left without a messenger")
+        expect(result).to_contain_text("the map predicts no quiet connection")
 
         page.fill("#q", "dd01")
         click(page, "#find button")
@@ -68,7 +69,7 @@ def main():
         # Keyboard: change gene with arrow keys, open the table, pick a neuron.
         page.locator(".genes input:checked").focus()
         page.keyboard.press("ArrowRight")
-        expect(result).to_contain_text("tbh-1 off")
+        expect(result).to_contain_text("Without tbh-1")
         page.locator("#tableBox summary").focus()
         page.keyboard.press("Enter")
         expect(page.locator("#table tbody tr")).to_have_count(302)
@@ -78,8 +79,22 @@ def main():
         page.locator("#table tbody button").first.focus()
         page.keyboard.press("Enter")
         expect(page.locator("#selected h2")).to_have_text("RICL")
-        expect(page.locator("#verdict")).to_contain_text("Compared with random neurons of the same kind")
+        expect(page.locator("#verdict")).to_contain_text("no clear evidence that losing any messenger breaks more routes")
         page.close()
+
+        # The first screen: finding, worm and real-mutant panel on a laptop, in reading order on a phone.
+        wide = browser.new_page(viewport={"width": 1440, "height": 900})
+        wide.goto(url)
+        wide.wait_for_selector("body[data-ready]")
+        for selector in ("#genes", "#result", "#whole", "#real .drawing"):
+            box = wide.locator(selector).bounding_box()
+            assert box and box["y"] + box["height"] <= 900, f"{selector} is below the first screen: {box}"
+        phone = browser.new_page(viewport={"width": 390, "height": 844})
+        phone.goto(url)
+        phone.wait_for_selector("body[data-ready]")
+        order = ["#genes", "#result", "#whole", "#real", "#head", "#intro"]
+        tops = [phone.locator(s).bounding_box()["y"] for s in order]
+        assert tops == sorted(tops), dict(zip(order, tops))
 
         small = browser.new_page(viewport={"width": 320, "height": 640})
         small.on("pageerror", lambda e: errors.append(str(e)))

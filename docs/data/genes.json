@@ -1,112 +1,349 @@
 {
   "refs": {
-    "reiner1995": { "short": "Reiner and Thomas, 1995", "title": "Reversal of a muscle response to GABA during C. elegans male development", "where": "Journal of Neuroscience", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6577681/" },
-    "smith2019": { "short": "Smith and others, 2019", "title": "Strengths and limitations of morphological and behavioral analyses in detecting dopaminergic deficiency in Caenorhabditis elegans", "where": "Neurotoxicology", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6751008/" },
-    "jorgensen2005": { "short": "Jorgensen, 2005", "title": "GABA", "where": "WormBook (summary read on PubMed)", "url": "https://pubmed.ncbi.nlm.nih.gov/18050397/" },
-    "jin1999": { "short": "Jin and others, 1999", "title": "The Caenorhabditis elegans gene unc-25 encodes glutamic acid decarboxylase and is required for synaptic transmission but not synaptic development", "where": "Journal of Neuroscience", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6782196/" },
-    "mcintire1993": { "short": "McIntire and others, 1993", "title": "Genes required for GABA function in Caenorhabditis elegans", "where": "Nature (summary read on PubMed)", "url": "https://pubmed.ncbi.nlm.nih.gov/8332190/" },
-    "mcintire1997": { "short": "McIntire and others, 1997", "title": "Identification and characterization of the vesicular GABA transporter", "where": "Nature (summary read on PubMed)", "url": "https://pubmed.ncbi.nlm.nih.gov/9349821/" },
-    "mullen2006": { "short": "Mullen and others, 2006", "title": "The Caenorhabditis elegans snf-11 gene encodes a sodium-dependent GABA transporter required for clearance of synaptic GABA", "where": "Molecular Biology of the Cell", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1483038/" },
-    "gendrel2016": { "short": "Gendrel and others, 2016", "title": "A cellular and regulatory map of the GABAergic nervous system of C. elegans", "where": "eLife", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5065314/" },
-    "lee1999": { "short": "Lee and others, 1999", "title": "EAT-4, a homolog of a mammalian sodium-dependent inorganic phosphate cotransporter, is necessary for glutamatergic neurotransmission in Caenorhabditis elegans", "where": "Journal of Neuroscience", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3759158/" },
-    "rand1984": { "short": "Rand and Russell, 1984", "title": "Choline acetyltransferase-deficient mutants of the nematode Caenorhabditis elegans", "where": "Genetics (summary read on PubMed)", "url": "https://pubmed.ncbi.nlm.nih.gov/6698395/" },
-    "alfonso1993": { "short": "Alfonso and others, 1993", "title": "The Caenorhabditis elegans unc-17 gene: a putative vesicular acetylcholine transporter", "where": "Science (summary read on PubMed)", "url": "https://pubmed.ncbi.nlm.nih.gov/8342028/" },
-    "sze2000": { "short": "Sze and others, 2000", "title": "Food and metabolic signalling defects in a Caenorhabditis elegans serotonin-synthesis mutant", "where": "Nature (summary read on PubMed)", "url": "https://pubmed.ncbi.nlm.nih.gov/10676966/" },
-    "sawin2000": { "short": "Sawin and others, 2000", "title": "C. elegans locomotory rate is modulated by the environment through a dopaminergic pathway and by experience through a serotonergic pathway", "where": "Neuron (authors' copy)", "url": "https://web.mit.edu/horvitz/www/assets/publications/sawin2000.pdf" },
-    "baidya2014": { "short": "Baidya and others, 2014", "title": "Dopamine modulation of avoidance behavior in Caenorhabditis elegans requires the NMDA receptor NMR-1", "where": "PLOS ONE", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4121140/" },
-    "alkema2005": { "short": "Alkema and others, 2005", "title": "Tyramine functions independently of octopamine in the Caenorhabditis elegans nervous system", "where": "Neuron (summary read on PubMed)", "url": "https://pubmed.ncbi.nlm.nih.gov/15848803/" },
-    "suo2013": { "short": "Suo and Ishiura, 2013", "title": "Dopamine modulates acetylcholine release via octopamine and CREB signaling in Caenorhabditis elegans", "where": "PLOS ONE", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3745381/" },
-    "bentley2016": { "short": "Bentley and others, 2016", "title": "The multilayer connectome of Caenorhabditis elegans", "where": "PLOS Computational Biology (summary read)", "url": "https://pubmed.ncbi.nlm.nih.gov/27984591/" }
+    "reiner1995": {
+      "short": "Reiner and Thomas, 1995",
+      "title": "Reversal of a muscle response to GABA during C. elegans male development",
+      "where": "Journal of Neuroscience",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6577681/"
+    },
+    "smith2019": {
+      "short": "Smith and others, 2019",
+      "title": "Strengths and limitations of morphological and behavioral analyses in detecting dopaminergic deficiency in Caenorhabditis elegans",
+      "where": "Neurotoxicology",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6751008/"
+    },
+    "jorgensen2005": {
+      "short": "Jorgensen, 2005",
+      "title": "GABA",
+      "where": "WormBook (only the abstract read)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/18050397/"
+    },
+    "jin1999": {
+      "short": "Jin and others, 1999",
+      "title": "The Caenorhabditis elegans gene unc-25 encodes glutamic acid decarboxylase and is required for synaptic transmission but not synaptic development",
+      "where": "Journal of Neuroscience",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6782196/"
+    },
+    "mcintire1993": {
+      "short": "McIntire and others, 1993",
+      "title": "Genes required for GABA function in Caenorhabditis elegans",
+      "where": "Nature (only the abstract read)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/8332190/"
+    },
+    "mcintire1997": {
+      "short": "McIntire and others, 1997",
+      "title": "Identification and characterization of the vesicular GABA transporter",
+      "where": "Nature (only the abstract read)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/9349821/"
+    },
+    "mullen2006": {
+      "short": "Mullen and others, 2006",
+      "title": "The Caenorhabditis elegans snf-11 gene encodes a sodium-dependent GABA transporter required for clearance of synaptic GABA",
+      "where": "Molecular Biology of the Cell",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1483038/"
+    },
+    "gendrel2016": {
+      "short": "Gendrel and others, 2016",
+      "title": "A cellular and regulatory map of the GABAergic nervous system of C. elegans",
+      "where": "eLife",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5065314/"
+    },
+    "lee1999": {
+      "short": "Lee and others, 1999",
+      "title": "EAT-4, a homolog of a mammalian sodium-dependent inorganic phosphate cotransporter, is necessary for glutamatergic neurotransmission in Caenorhabditis elegans",
+      "where": "Journal of Neuroscience",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3759158/"
+    },
+    "rand1984": {
+      "short": "Rand and Russell, 1984",
+      "title": "Choline acetyltransferase-deficient mutants of the nematode Caenorhabditis elegans",
+      "where": "Genetics (only the abstract read)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/6698395/"
+    },
+    "alfonso1993": {
+      "short": "Alfonso and others, 1993",
+      "title": "The Caenorhabditis elegans unc-17 gene: a putative vesicular acetylcholine transporter",
+      "where": "Science (only the abstract read)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/8342028/"
+    },
+    "sze2000": {
+      "short": "Sze and others, 2000",
+      "title": "Food and metabolic signalling defects in a Caenorhabditis elegans serotonin-synthesis mutant",
+      "where": "Nature (only the abstract read)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/10676966/"
+    },
+    "sawin2000": {
+      "short": "Sawin and others, 2000",
+      "title": "C. elegans locomotory rate is modulated by the environment through a dopaminergic pathway and by experience through a serotonergic pathway",
+      "where": "Neuron (authors' copy)",
+      "url": "https://web.mit.edu/horvitz/www/assets/publications/sawin2000.pdf"
+    },
+    "baidya2014": {
+      "short": "Baidya and others, 2014",
+      "title": "Dopamine modulation of avoidance behavior in Caenorhabditis elegans requires the NMDA receptor NMR-1",
+      "where": "PLOS ONE",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4121140/"
+    },
+    "alkema2005": {
+      "short": "Alkema and others, 2005",
+      "title": "Tyramine functions independently of octopamine in the Caenorhabditis elegans nervous system",
+      "where": "Neuron (only the abstract read)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/15848803/"
+    },
+    "suo2013": {
+      "short": "Suo and Ishiura, 2013",
+      "title": "Dopamine modulates acetylcholine release via octopamine and CREB signaling in Caenorhabditis elegans",
+      "where": "PLOS ONE",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3745381/"
+    },
+    "bentley2016": {
+      "short": "Bentley and others, 2016",
+      "title": "The multilayer connectome of Caenorhabditis elegans",
+      "where": "PLOS Computational Biology",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5215746/"
+    }
   },
   "genes": [
     {
-      "id": "unc-25", "protein": "UNC-25", "removes": ["gaba"], "analysis": "gaba",
+      "id": "unc-25",
+      "protein": "UNC-25",
+      "removes": [
+        "gaba"
+      ],
+      "analysis": "gaba",
       "borrowNote": "neurons that only borrow GABA have none to borrow",
       "job": "UNC-25 is the enzyme that makes GABA. Without it the worm has no GABA at all.",
       "real": [
-        { "text": "unc-25 mutants are shrinkers: the muscles along the back and belly of the body tighten at the same time, so the worm shortens.", "refs": ["jin1999"] },
-        { "text": "It is also constipated, because the gut muscles that need GABA do not contract.", "refs": ["jin1999", "jorgensen2005"] }
+        {
+          "text": "unc-25 mutants are shrinkers: the muscles along the back and belly of the body tighten at the same time, so the worm shortens.",
+          "refs": [
+            "jin1999"
+          ]
+        },
+        {
+          "text": "It is also constipated, because the gut muscles that need GABA do not contract.",
+          "refs": [
+            "jin1999",
+            "jorgensen2005"
+          ]
+        }
       ],
       "gap": "The map shows which connections go from GABA neurons to muscles, but not that GABA relaxes a body muscle and squeezes a gut muscle. That depends on the receptor on the receiving cell, which the map does not record.",
-      "gapRefs": ["mullen2006"]
+      "gapRefs": [
+        "mullen2006"
+      ],
+      "action": "make"
     },
     {
-      "id": "unc-47", "protein": "UNC-47", "removes": ["gaba"], "analysis": "gaba",
+      "id": "unc-47",
+      "protein": "UNC-47",
+      "removes": [
+        "gaba"
+      ],
+      "analysis": "gaba",
       "borrowNote": "neurons that only borrow GABA are affected differently: GABA is made but not released normally, and some stain for more or less of it",
       "job": "UNC-47 is the pump that loads GABA into vesicles, the tiny bubbles a neuron releases. GABA is still made but not properly sent.",
       "real": [
-        { "text": "unc-47 was found in a screen for worms whose GABA-controlled behaviours fail. It is needed for normal GABA release.", "refs": ["mcintire1993", "mcintire1997"] },
-        { "text": "It is one of the genes needed for the gut muscles that push out waste. In adult males it is also needed to relax a small ring of muscle, and without it they are constipated.", "refs": ["reiner1995"] }
+        {
+          "text": "unc-47 was found in a screen for worms whose GABA-controlled behaviours fail. It is needed for normal GABA release.",
+          "refs": [
+            "mcintire1993",
+            "mcintire1997"
+          ]
+        },
+        {
+          "text": "It is one of the genes needed for the gut muscles that push out waste. In adult males it is also needed to relax a small ring of muscle, and without it they are constipated.",
+          "refs": [
+            "reiner1995"
+          ]
+        }
       ],
       "gap": "The map gives the same prediction as for unc-25. It cannot tell a neuron that never made GABA from one that made it and could not send it.",
-      "gapRefs": ["gendrel2016"]
+      "gapRefs": [
+        "gendrel2016"
+      ],
+      "action": "load"
     },
     {
-      "id": "eat-4", "protein": "EAT-4", "removes": ["glu"], "analysis": "glu",
+      "id": "eat-4",
+      "protein": "EAT-4",
+      "removes": [
+        "glu"
+      ],
+      "analysis": "glu",
       "job": "EAT-4 is the pump that loads glutamate into vesicles.",
       "real": [
-        { "text": "eat-4 mutants feed poorly, respond weakly to a touch on the nose and search for food abnormally. Glutamate signalling is defective while the neurons seem otherwise to work.", "refs": ["lee1999"] }
+        {
+          "text": "eat-4 mutants feed poorly, respond weakly to a touch on the nose and search for food abnormally. Glutamate signalling is defective while the neurons seem otherwise to work.",
+          "refs": [
+            "lee1999"
+          ]
+        }
       ],
       "gap": "On the map a large share of the routes from the senses lose their messenger, yet the real mutant lives and most of what its neurons do seems unaffected. The map counts connections, not behaviour.",
-      "gapRefs": ["lee1999"]
+      "gapRefs": [
+        "lee1999"
+      ],
+      "action": "load"
     },
     {
-      "id": "cha-1", "protein": "CHA-1", "removes": ["ach"], "analysis": "ach",
+      "id": "cha-1",
+      "protein": "CHA-1",
+      "removes": [
+        "ach"
+      ],
+      "analysis": "ach",
       "job": "CHA-1 is the enzyme that makes acetylcholine, the main messenger that makes muscles contract.",
       "real": [
-        { "text": "Mutants that keep only a trace of the enzyme are uncoordinated, small and slow to grow.", "refs": ["rand1984"] }
+        {
+          "text": "Mutants that keep only a trace of the enzyme are uncoordinated, small and slow to grow.",
+          "refs": [
+            "rand1984"
+          ]
+        }
       ],
       "gap": "The map assumes every cholinergic neuron has none. The worms in this study still had a little of the enzyme left, so they are not the same case.",
-      "gapRefs": ["rand1984"]
+      "gapRefs": [
+        "rand1984"
+      ],
+      "action": "make"
     },
     {
-      "id": "unc-17", "protein": "UNC-17", "removes": ["ach"], "analysis": "ach",
+      "id": "unc-17",
+      "protein": "UNC-17",
+      "removes": [
+        "ach"
+      ],
+      "analysis": "ach",
       "job": "UNC-17 is the pump that loads acetylcholine into vesicles.",
       "real": [
-        { "text": "Losing unc-17 completely is lethal. Weaker mutations leave worms alive but with faulty nerve-muscle signalling.", "refs": ["alfonso1993"] },
-        { "text": "unc-17 mutants share the behaviour of cha-1 mutants, though their enzyme is fine.", "refs": ["rand1984"] }
+        {
+          "text": "Losing unc-17 completely is lethal. Weaker mutations leave worms alive but with faulty nerve-muscle signalling.",
+          "refs": [
+            "alfonso1993"
+          ]
+        },
+        {
+          "text": "unc-17 mutants share the behaviour of cha-1 mutants, though their enzyme is fine.",
+          "refs": [
+            "rand1984"
+          ]
+        }
       ],
       "gap": "The map counts lost connections but cannot say that losing them all is fatal, or how much signalling a worm needs to survive.",
-      "gapRefs": ["alfonso1993"]
+      "gapRefs": [
+        "alfonso1993"
+      ],
+      "action": "load"
     },
     {
-      "id": "tph-1", "protein": "TPH-1", "removes": ["5ht"], "analysis": "5ht",
+      "id": "tph-1",
+      "protein": "TPH-1",
+      "removes": [
+        "5ht"
+      ],
+      "analysis": "5ht",
       "job": "TPH-1 is the first enzyme needed to make serotonin.",
       "real": [
-        { "text": "tph-1 mutants live, but feed and lay eggs more slowly, store much more fat, and some pause development in a stress state called dauer.", "refs": ["sze2000"] }
+        {
+          "text": "tph-1 mutants live, but feed and lay eggs more slowly, store much more fat, and some pause development in a stress state called dauer.",
+          "refs": [
+            "sze2000"
+          ]
+        }
       ],
       "gap": "Very few wired connections lose their only messenger, yet the whole body changes. Serotonin also drifts to cells with no synapse, and that route is not on this map.",
-      "gapRefs": ["bentley2016", "sze2000"]
+      "gapRefs": [
+        "bentley2016",
+        "sze2000"
+      ],
+      "action": "make"
     },
     {
-      "id": "cat-2", "protein": "CAT-2", "removes": ["da"], "analysis": "da",
+      "id": "cat-2",
+      "protein": "CAT-2",
+      "removes": [
+        "da"
+      ],
+      "analysis": "da",
       "job": "CAT-2 is the enzyme for the main step in making dopamine.",
       "real": [
-        { "text": "A normal worm slows down when it reaches its food, bacteria. cat-2 mutants in the original study did not slow down the same way, and added dopamine restored it.", "refs": ["sawin2000"] },
-        { "text": "Researchers disagree here: a 2019 study found that cat-2 mutants slowed on food almost as much as normal worms, perhaps because of differences in lab methods.", "refs": ["smith2019"] },
-        { "text": "The loss of dopamine is not complete: a later paper notes that cat-2 mutants still have about 30 to 40% of normal dopamine.", "refs": ["baidya2014"] }
+        {
+          "text": "A normal worm slows down when it reaches its food, bacteria. cat-2 mutants in the original study did not slow down the same way, and added dopamine restored it.",
+          "refs": [
+            "sawin2000"
+          ]
+        },
+        {
+          "text": "Researchers disagree here: a 2019 study found that cat-2 mutants slowed on food almost as much as normal worms, perhaps because of differences in lab methods.",
+          "refs": [
+            "smith2019"
+          ]
+        },
+        {
+          "text": "The loss of dopamine is not complete: a later paper notes that cat-2 mutants still have about 30 to 40% of normal dopamine.",
+          "refs": [
+            "baidya2014"
+          ]
+        }
       ],
       "gap": "The map shows dopamine neurons losing wired connections. Dopamine also acts at a distance, and the mutant may keep some dopamine, which this all-or-nothing picture ignores.",
-      "gapRefs": ["bentley2016", "baidya2014"]
+      "gapRefs": [
+        "bentley2016",
+        "baidya2014"
+      ],
+      "action": "make"
     },
     {
-      "id": "tdc-1", "protein": "TDC-1", "removes": ["tyr", "oct"], "analysis": "tyr",
+      "id": "tdc-1",
+      "protein": "TDC-1",
+      "removes": [
+        "tyr",
+        "oct"
+      ],
+      "analysis": "tyr",
       "job": "TDC-1 makes tyramine, which is also the raw material for octopamine. Without it the worm loses both.",
       "real": [
-        { "text": "tdc-1 mutants have trouble holding back egg laying, controlling reversals, and stopping head swinging when touched at the front.", "refs": ["alkema2005"] }
+        {
+          "text": "tdc-1 mutants have trouble holding back egg laying, controlling reversals, and stopping head swinging when touched at the front.",
+          "refs": [
+            "alkema2005"
+          ]
+        }
       ],
       "gap": "No connection loses its only messenger, because these four neurons also use glutamate. The map predicts almost nothing, but the behaviour changes.",
-      "gapRefs": ["alkema2005"]
+      "gapRefs": [
+        "alkema2005"
+      ],
+      "action": "make"
     },
     {
-      "id": "tbh-1", "protein": "TBH-1", "removes": ["oct"], "analysis": "oct",
+      "id": "tbh-1",
+      "protein": "TBH-1",
+      "removes": [
+        "oct"
+      ],
+      "analysis": "oct",
       "job": "TBH-1 turns tyramine into octopamine. Without it the worm keeps tyramine.",
       "real": [
-        { "text": "Octopamine signals that food is missing. In one experiment a tbh-1 mutation switched off that hunger signal in the SIA neurons of worms that lacked dopamine.", "refs": ["suo2013"] },
-        { "text": "Some problems of tdc-1 mutants do not appear in tbh-1 mutants, so tyramine has its own jobs.", "refs": ["alkema2005"] }
+        {
+          "text": "Octopamine signals that food is missing. In one experiment a tbh-1 mutation switched off that hunger signal in the SIA neurons of worms that lacked dopamine.",
+          "refs": [
+            "suo2013"
+          ]
+        },
+        {
+          "text": "Some problems of tdc-1 mutants do not appear in tbh-1 mutants, so tyramine has its own jobs.",
+          "refs": [
+            "alkema2005"
+          ]
+        }
       ],
       "gap": "Only two neurons are touched and both keep glutamate, so the map predicts no quiet connection.",
-      "gapRefs": ["suo2013"]
+      "gapRefs": [
+        "suo2013"
+      ],
+      "action": "make"
     }
   ]
 }

@@ -1,3 +1,4 @@
+import { drawing } from './drawings.js';
 import { createMap } from './map.js';
 import { joinNames, knockout, PATHWAY_NAMES } from './model.js';
 
@@ -42,13 +43,33 @@ async function start() {
     createMap($('head'), data, { kind: 'head', onPick: select }),
     createMap($('whole'), data, { kind: 'whole', onPick: select }),
   ];
+  const layout = () => {
+    maps[0].layout();
+    const stretch = maps[1].layout();
+    $('scale').textContent = stretch > 1.12 ? 'drawn thicker than life' : 'drawn to scale';
+  };
+  // On a narrow screen the pictures come first: mutants under the whole worm, the
+  // introduction under the head. The elements move, so reading order matches what is seen.
+  const narrow = matchMedia('(max-width: 1000px)');
+  const arrange = () => {
+    if (narrow.matches) {
+      $('wholeFig').after($('real'));
+      $('headFig').after($('intro'));
+    } else {
+      $('finder').after($('real'));
+      document.querySelector('header.top').append($('intro'));
+    }
+  };
+  narrow.addEventListener('change', arrange);
+  arrange();
   const redraw = () => maps.forEach(m => m.draw(state));
 
   // Gene picker
   const picker = $('genes');
   for (const gene of [null, ...genes.genes]) {
     const input = el('input', { type: 'radio', name: 'gene', value: gene ? gene.id : 'none', onchange: () => choose(gene) });
-    picker.append(el('label', { class: gene ? '' : 'plain' }, input, el('span', {}, gene ? gene.id : 'none')));
+    const messenger = gene ? gene.removes.map(k => PATHWAY_NAMES[k]).join(', ') : 'normal worm';
+    picker.append(el('label', { class: gene ? '' : 'plain' }, input, el('span', {}, el('b', {}, gene ? gene.id : 'none'), el('small', {}, messenger))));
   }
 
   let frame = 0;
@@ -57,8 +78,8 @@ async function start() {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { state.progress = 1; redraw(); return; }
     const began = performance.now();
     const step = now => {
-      const t = Math.min(1, Math.max(0, (now - began) / 1400));
-      state.progress = 1 - (1 - t) ** 3;
+      const t = Math.min(1, Math.max(0, (now - began) / 2600));
+      state.progress = t;
       redraw();
       if (t < 1) frame = requestAnimationFrame(step);
     };
@@ -78,30 +99,33 @@ async function start() {
     animate();
   }
 
+  // The finding, said first and plainly; everything else goes in the small print under it.
   function sentence() {
     const { gene, k } = state;
-    const out = $('result');
+    const out = $('result'), note = $('note');
     if (!gene) {
-      out.replaceChildren(`Normal worm: ${plural(k.chem.total, 'chemical connection')} and ${plural(k.gapTotal, 'gap junction')}. Pick a gene to switch it off.`);
+      out.replaceChildren('A normal worm: every neuron has its messengers.');
+      note.textContent = `${plural(k.chem.total, 'chemical connection')} and ${plural(k.gapTotal, 'gap junction')} (direct electrical links). Choose a gene to switch off.`;
       return;
     }
     const what = joinNames(gene.removes);
-    const parts = [el('i', {}, gene.id), ' off: '];
+    const lose = gene.action === 'load' ? 'cannot properly send' : 'lose';
     if (k.chem.lost) {
-      parts.push(el('b', {}, `${fmt(k.chem.lost)} of ${fmt(k.chem.total)} chemical connections (${pct(k.chem.lost, k.chem.total)})`),
-        ` are left with no messenger, sent by ${plural(k.neurons.lost, 'neuron')} that had only ${what}`);
+      out.replaceChildren('Without ', el('i', {}, gene.id), `, ${plural(k.neurons.lost, 'neuron')} ${lose} their only known messenger. `,
+        el('b', {}, `${fmt(k.chem.lost)} of ${fmt(k.chem.total)} chemical connections (${pct(k.chem.lost, k.chem.total)}) go quiet.`));
     } else {
-      parts.push(el('b', {}, 'no connection is left without a messenger'));
+      out.replaceChildren('Without ', el('i', {}, gene.id), ', ', el('b', {}, 'the map predicts no quiet connection'),
+        '. Yet real mutants behave differently.');
     }
-    // One sentence: the other groups follow as short clauses.
+    const notes = [];
     if (k.neurons.partial) {
-      parts.push(`; ${plural(k.neurons.partial, 'neuron')} ${k.neurons.partial === 1 ? 'loses' : 'lose'} ${what} but ${k.neurons.partial === 1 ? 'keeps' : 'keep'} another (${plural(k.chem.partial, 'connection')})`);
+      notes.push(`${plural(k.neurons.partial, 'neuron')} ${k.neurons.partial === 1 ? 'loses' : 'lose'} ${what} but ${k.neurons.partial === 1 ? 'keeps' : 'keep'} another messenger (${plural(k.chem.partial, 'connection')}).`);
     }
     if (k.neurons.borrows) {
-      parts.push(`; ${plural(k.neurons.borrows, 'neuron')} that only ${k.neurons.borrows === 1 ? 'borrows' : 'borrow'} it ${k.neurons.borrows === 1 ? 'is' : 'are'} counted apart (${plural(k.chem.borrows, 'connection')})`);
+      notes.push(`${plural(k.neurons.borrows, 'neuron')} that only ${k.neurons.borrows === 1 ? 'borrows' : 'borrow'} ${what} from elsewhere ${k.neurons.borrows === 1 ? 'is' : 'are'} not counted above (${plural(k.chem.borrows, 'connection')}).`);
     }
-    parts.push('.');
-    out.replaceChildren(...parts);
+    notes.push('"Quiet" means no known messenger left on the map; electrical links and other signals remain.');
+    note.textContent = notes.join(' ').replaceAll('"Quiet"', '“Quiet”');
   }
 
   function cite(ids) {
@@ -115,11 +139,20 @@ async function start() {
 
   function genePanel() {
     const { gene, k } = state;
-    const box = $('gene');
+    const box = $('gene'), real = $('real');
     if (!gene) {
-      box.replaceChildren(el('h2', {}, 'A normal worm'), el('p', {}, 'A gene is an instruction for building one part of a cell. A mutant is a worm in which a gene is broken. Choose one above.'));
+      real.replaceChildren(el('h2', {}, 'A normal worm'), el('p', {}, 'A gene is an instruction for building one part of a cell. A mutant is a worm in which a gene is broken. Choose one above.'));
+      box.replaceChildren();
       return;
     }
+    const items = gene.real.flatMap(item => [el('p', {}, ...prose(item.text)), cite(item.refs)]);
+    const picture = drawing(gene.id);
+    real.replaceChildren(
+      el('h2', {}, 'What real ', el('i', {}, gene.id), ' mutants do'),
+      ...(picture ? [picture] : []),
+      ...items,
+      el('p', { class: 'small' }, ...prose(gene.job)),
+    );
     const tally = el('dl', { class: 'tally' });
     const add = (n, text) => tally.append(el('dt', {}, fmt(n)), el('dd', {}, text));
     add(k.neurons.lost, 'neurons lose their only messenger');
@@ -127,16 +160,11 @@ async function start() {
     if (k.neurons.borrows) {
       add(k.neurons.borrows, `${gene.borrowNote || 'neurons that only borrow it are also affected'} (${fmt(k.chem.borrows)} connections)`);
     }
-    add(k.toNeuron.lost, `of ${fmt(k.toNeuron.total)} neuron-to-neuron connections left with none`);
-    add(k.toMuscle.lost, `of ${fmt(k.toMuscle.total)} neuron-to-muscle connections left with none`);
+    add(k.toNeuron.lost, `of ${fmt(k.toNeuron.total)} neuron-to-neuron connections go quiet`);
+    add(k.toMuscle.lost, `of ${fmt(k.toMuscle.total)} neuron-to-muscle connections go quiet`);
     add(0, `of ${fmt(k.gapTotal)} gap junctions changed`);
-
-    const real = gene.real.flatMap(item => [el('p', {}, ...prose(item.text)), cite(item.refs)]);
     box.replaceChildren(
-      el('h2', {}, el('i', {}, gene.id), ` and its protein, ${gene.protein}`),
-      el('p', {}, ...prose(gene.job)),
       el('h3', {}, 'What the map predicts'), tally,
-      el('h3', {}, 'What real mutants do'), ...real,
       el('h3', {}, 'What the map does not explain'), el('p', {}, ...prose(gene.gap)), cite(gene.gapRefs),
     );
   }
@@ -225,14 +253,15 @@ async function start() {
 
   analysis(results);
 
-  const resize = () => { maps.forEach(m => m.layout()); redraw(); };
+  $('replay').addEventListener('click', () => { state.selected = null; select(null); animate(); });
+  const resize = () => { layout(); redraw(); };
   let width = 0;
   new ResizeObserver(() => {
     const now = $('head').clientWidth;
     if (now !== width) { width = now; resize(); }
   }).observe($('head'));
   await document.fonts.ready;
-  maps.forEach(m => m.layout());
+  layout();
   width = $('head').clientWidth;
   choose(genes.genes[0]);
   // Where a neuron is drawn in the head view; the browser test clicks it.
@@ -249,7 +278,7 @@ function analysis(results) {
   const byKind = clear('matched'), byAny = clear('uniform');
   $('verdict').replaceChildren(el('b', {}, byKind.length
     ? `Compared with random neurons of the same kind, losing ${list(byKind)} breaks clearly more routes.`
-    : 'No. Compared with random neurons of the same kind, no messenger’s loss breaks clearly more routes.'),
+    : 'There is no clear evidence that losing any messenger breaks more routes than losing random neurons of the same kind.'),
     byAny.length && !byKind.length
       ? ` Losing ${list(byAny)} does beat neurons picked from anywhere, but that advantage disappears once the random neurons are of the same kind.`
       : '');
@@ -262,19 +291,28 @@ function analysis(results) {
   }
   if (flips.length) $('verdict').append(` The answer is not rock solid: in some of the other ways of counting (below), one messenger does clear the bar (${flips.join(', ')}).`);
 
-  const max = 100;
-  const x = v => (v / max) * 600;
+  // The drawing is 600 units wide with 14 units of margin, so a marker at 0% is whole.
+  const x = v => v * 6;
+  const at = v => `${(100 * (x(v) + 14) / 628).toFixed(2)}%`;
   const svgEl = (tag, attrs) => {
     const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
     for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
     return node;
   };
+  const axis = () => {
+    const ticks = el('div', { class: 'ticks' });
+    for (const v of [0, 25, 50, 75, 100]) {
+      const tick = el('span', {}, `${v}%`);
+      tick.style.left = at(v);
+      ticks.append(tick);
+    }
+    return el('div', { class: 'row axis', 'aria-hidden': 'true' }, el('div', {}, 'Routes lost'), ticks, el('div', {}));
+  };
   const chart = $('chart');
   chart.append(el('p', { class: 'chartkey' },
     el('span', {}, el('i', { class: 'swatch real' }), 'the real neurons'),
     el('span', {}, el('i', { class: 'swatch kind' }), 'middle 95% of random neurons of the same kind'),
-    el('span', {}, el('i', { class: 'swatch any' }), 'middle 95% of neurons picked from anywhere'),
-    el('span', {}, 'scale: 0 to 100% of routes lost')));
+    el('span', {}, el('i', { class: 'swatch any' }), 'middle 95% of neurons picked from anywhere')), axis());
   for (const [id, s] of Object.entries(results.systems)) {
     const name = el('div', {}, el('b', {}, PATHWAY_NAMES[id]));
     if (!s.uniform.k) {
@@ -282,18 +320,19 @@ function analysis(results) {
       continue;
     }
     name.append(el('span', { class: 'small' }, plural(s.uniform.k, 'neuron') + ' cut'));
-    const svg = svgEl('svg', { viewBox: '0 0 600 46', preserveAspectRatio: 'none', role: 'img', 'aria-label': `${PATHWAY_NAMES[id]}: ${s.uniform.observed}% of routes lost. Random neurons of the same kind: ${s.matched.low} to ${s.matched.high}%. Neurons from anywhere: ${s.uniform.low} to ${s.uniform.high}%.` });
+    const svg = svgEl('svg', { viewBox: '-14 0 628 46', role: 'img', 'aria-label': `${PATHWAY_NAMES[id]}: ${s.uniform.observed}% of routes lost. Random neurons of the same kind: ${s.matched.low} to ${s.matched.high}%. Neurons from anywhere: ${s.uniform.low} to ${s.uniform.high}%.` });
     for (let v = 0; v <= 100; v += 25) svg.append(svgEl('rect', { x: x(v) - 0.5, y: 2, width: 1, height: 42, fill: '#9aaaa8' }));
     svg.append(svgEl('rect', { x: x(s.matched.low), y: 8, width: Math.max(2, x(s.matched.high - s.matched.low)), height: 13, fill: '#7f9593' }));
     for (let p = x(s.uniform.low); p <= Math.max(x(s.uniform.high), x(s.uniform.low) + 2); p += 5) svg.append(svgEl('rect', { x: p, y: 27, width: 2, height: 13, fill: '#5b7076' }));
     const cx = x(s.uniform.observed);
-    svg.append(svgEl('path', { d: `M${cx - 6} 24 L${cx} 4 L${cx + 6} 24 L${cx} 44 Z`, fill: '#970d54' }));
+    svg.append(svgEl('path', { d: `M${cx - 8} 24 L${cx} 6 L${cx + 8} 24 L${cx} 42 Z`, fill: '#970d54', stroke: '#fff', 'stroke-width': 1.5 }));
     const nums = el('div', { class: 'nums' },
       el('div', {}, `Real: ${s.uniform.observed.toFixed(1)}% lost`),
-      el('div', {}, `Same kind: average ${s.matched.mean.toFixed(1)}%, p = ${s.matched.p}`),
-      el('div', {}, `Anywhere: average ${s.uniform.mean.toFixed(1)}%, p = ${s.uniform.p}`));
+      el('div', {}, `Same kind: ${s.matched.mean.toFixed(1)}% average, p\u00a0=\u00a0${s.matched.p}`),
+      el('div', {}, `Anywhere: ${s.uniform.mean.toFixed(1)}% average, p\u00a0=\u00a0${s.uniform.p}`));
     chart.append(el('div', { class: 'row' }, name, svg, nums));
   }
+  chart.append(axis());
 
   const names = { upTo2: 'Routes of up to 2', upTo4: 'Routes of up to 4 (1,000 draws)', anyLoss: 'Also cut neurons keeping a second messenger', muscle4: 'Routes to body muscles, up to 4 (1,000 draws)', borrowers: 'Also cut borrowing neurons' };
   const rows = [];

@@ -20,6 +20,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-This licence covers the code and text in this repository. It does not cover the
-data in docs/data/worm.json or the fonts in docs/fonts, which keep the terms of
-their sources (see README.md).
+This licence covers the code in this repository only. It does not cover the data
+(docs/data/), which includes a table derived from the wiring data of Cook et al.
+2019, or the fonts in docs/fonts. Those keep the terms of their sources (see
+README.md).
