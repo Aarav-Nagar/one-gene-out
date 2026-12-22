@@ -1,0 +1,91 @@
+"""Main path, neuron search, 320 px overflow and keyboard use.
+
+    pip install -r requirements-test.txt && playwright install chromium
+    python test/browser_test.py
+"""
+from playwright.sync_api import expect, sync_playwright
+
+from shot import serve
+
+
+def click(page, selector):
+    target = page.locator(selector)
+    target.scroll_into_view_if_needed()
+    target.click()
+
+
+def main():
+    server, url = serve()
+    errors = []
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+        page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.goto(url)
+        page.wait_for_selector("body[data-ready]")
+
+        # Opens with one gene already off and a one-sentence result.
+        result = page.locator("#result")
+        expect(result).to_contain_text("unc-25 off: 325 of 4,879 chemical connections (6.7%)")
+        expect(page.locator("#gene")).to_contain_text("shrinks")
+
+        click(page, ".genes label:has-text('eat-4')")
+        expect(result).to_contain_text("eat-4 off: 1,032 of 4,879")
+        expect(result).to_contain_text("15 neurons lose glutamate but keep another")
+        click(page, ".genes label:has-text('tdc-1')")
+        expect(result).to_contain_text("no connection is left without a messenger")
+
+        page.fill("#q", "dd01")
+        click(page, "#find button")
+        expect(page.locator("#selected h2")).to_have_text("DD1")
+        expect(page.locator("#selected")).to_contain_text("motor neuron. Messenger: GABA")
+        page.fill("#q", "nothing")
+        click(page, "#find button")
+        expect(page.locator("#selected")).to_contain_text("No neuron is called")
+
+        # Clicking a dot on the map selects that neuron.
+        page.evaluate("scrollTo(0, 0)")
+        page.locator("#head").focus()
+        page.keyboard.press("ArrowRight")
+        first = page.locator("#selected h2").inner_text()
+        page.keyboard.press("ArrowRight")
+        expect(page.locator("#selected h2")).not_to_have_text(first)
+        page.keyboard.press("Escape")
+        expect(page.locator("#selected")).to_be_hidden()
+
+        # Keyboard: change gene with arrow keys, open the table, pick a neuron.
+        page.locator(".genes input:checked").focus()
+        page.keyboard.press("ArrowRight")
+        expect(result).to_contain_text("tbh-1 off")
+        page.locator("#tableBox summary").focus()
+        page.keyboard.press("Enter")
+        expect(page.locator("#table tbody tr")).to_have_count(302)
+        page.locator("#onlyHit").focus()
+        page.keyboard.press("Space")
+        expect(page.locator("#table tbody tr")).to_have_count(2)
+        page.locator("#table tbody button").first.focus()
+        page.keyboard.press("Enter")
+        expect(page.locator("#selected h2")).to_have_text("RICL")
+        expect(page.locator("#verdict")).to_contain_text("Compared with random neurons of the same kind")
+        page.close()
+
+        small = browser.new_page(viewport={"width": 320, "height": 640})
+        small.on("pageerror", lambda e: errors.append(str(e)))
+        small.goto(url)
+        small.wait_for_selector("body[data-ready]")
+        for summary in small.locator("summary").all():
+            summary.scroll_into_view_if_needed()
+            summary.click()
+        small.fill("#q", "AVAL")
+        click(small, "#find button")
+        overflow = small.evaluate("document.documentElement.scrollWidth - innerWidth")
+        assert overflow <= 0, f"page overflows 320 px by {overflow}"
+        browser.close()
+    server.shutdown()
+    assert not errors, errors
+    print("browser test passed")
+
+
+if __name__ == "__main__":
+    main()

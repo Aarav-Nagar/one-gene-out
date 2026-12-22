@@ -1,0 +1,1 @@
+{"name":"one-gene-out","private":true,"type":"module","scripts":{"analysis":"node scripts/run_analysis.mjs","test":"node --test test/*.test.js"}}
