@@ -20,7 +20,11 @@ their outputs?
 * **Who loses a messenger:** neurons that make it. Neurons that only borrow it from
   neighbours are listed separately and are not cut in the primary run.
 * **Cut rule:** a neuron's outgoing chemical connections are cut only if it has no other
-  messenger left. A neuron with two messengers keeps its connections.
+  messenger left. A neuron with two messengers keeps its connections. A borrowed messenger
+  in the table counts as "left".
+* **Borrowers:** entries marked "uptake" or "alternative synthesis/uptake", and GABA-labelled
+  neurons that do not express the GABA-making enzyme unc-25 (makers are DD, VD, RME, AVL,
+  DVB, RIS and RIB; Gendrel et al. 2016).
 * **Sensory and motor:** cell types from Cook et al. Supplementary Information 4, leaving
   out the 20 pharyngeal neurons.
 * **Short route:** a directed path of 1 to 3 connections from a sensory neuron to a motor
