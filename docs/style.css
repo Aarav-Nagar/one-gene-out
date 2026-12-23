@@ -84,6 +84,12 @@ canvas { display: block; width: 100%; border-radius: 6px; background: #c9d2d0; c
 
 .side { min-width: 0; }
 .bench h2 { margin: 12px 0 4px; font-size: 1.25rem; }
+.real-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; margin: 12px 0 4px; }
+.real-head h2 { margin: 0; }
+.guess-row { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
+.guess-btn { text-align: left; background: var(--plate); color: var(--ink); border: 1px solid var(--ink); font-weight: 700; }
+.guess-btn:hover { background: var(--ink); color: #fff; }
+.guess-feedback { background: var(--plate); border-left: 3px solid var(--lost); padding: 6px 10px; font-size: 0.92rem; }
 .bench h3 { border-top: 1px solid var(--rule); padding-top: 10px; margin: 14px 0 4px; }
 .bench .side p, #real p { margin: 6px 0; }
 #real .cite, #gene .cite { font-size: 0.85rem; color: var(--soft); }
@@ -130,11 +136,15 @@ footer { padding-block: 40px 32px; color: var(--soft); font-size: 0.9rem; }
   .bench { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 640px) {
-  #head { height: 620px; }
-  .genes legend { float: none; width: 100%; padding: 0 0 4px; }
-  .genes label > span { padding: 4px 8px; font-size: 1rem; }
+  header.top { padding-top: 8px; gap: 4px 16px; }
+  h1 { font-size: 1.65rem; }
+  #head { height: 480px; }
+  .genes { margin-top: 8px; gap: 4px; }
+  .genes legend { float: none; width: 100%; padding: 0 0 2px; font-size: 0.9rem; }
+  .genes label > span { padding: 3px 6px; font-size: 0.94rem; min-width: 0; }
+  .genes small { font-size: 0.68rem; }
   .genes label { flex: 1 0 auto; }
-  .headline { min-height: 0; }
+  .headline { min-height: 0; margin: 8px 0; }
   .row { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .axis > div:not(.ticks) { display: none; }
 }

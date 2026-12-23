@@ -76,6 +76,11 @@ export function createMap(canvas, data, { kind, onPick }) {
     // The whole worm is drawn to scale unless that would make it too thin to read.
     if (whole) canvas.style.height = `${Math.round(Math.max(112, width * 176 / (WHOLE[1] - WHOLE[0])))}px`;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
+    layerDpr = dpr;
+    layoutVer++;
+    bodyLayer = null;
+    quietLayer = null;
+    gapsLayer = null;
     w = width; h = canvas.getBoundingClientRect().height;
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
     canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -246,23 +251,43 @@ export function createMap(canvas, data, { kind, onPick }) {
     ctx.globalAlpha = 1;
   }
 
+  let layerDpr = 1, layoutVer = 0;
+  let bodyLayer = null, quietLayer = null, gapsLayer = null, quietKey = '';
+  let cachedEffects = null, cachedChem = null;
+
+  function makeLayer(paint) {
+    const c = document.createElement('canvas');
+    c.width = canvas.width;
+    c.height = canvas.height;
+    const cctx = c.getContext('2d');
+    cctx.setTransform(layerDpr, 0, 0, layerDpr, 0, 0);
+    paint(cctx);
+    return c;
+  }
+
   /** state: {effects, selected, showGaps, progress (0..1 while connections go quiet)} */
   function draw(state) {
     const ctx = canvas.getContext('2d');
     if (!w || !state.effects.length) return;
     const { effects, selected, showGaps, progress = 1 } = state;
     ctx.clearRect(0, 0, w, h);
-    drawBody(ctx);
+    if (!bodyLayer) bodyLayer = makeLayer(drawBody);
+    ctx.drawImage(bodyLayer, 0, 0, w, h);
 
-    const groups = { quiet: [], lost: [], partial: [], borrows: [] };
-    const hitMuscle = new Map();
-    data.chem.forEach(([a, b], i) => {
-      if (!paths[i]) return;
-      const e = a < nN ? effects[a] : 'none';
-      groups[e === 'none' ? 'quiet' : e].push(i);
-      if (e !== 'none' && b >= nN && hitMuscle.get(b) !== 'lost') hitMuscle.set(b, e);
-    });
-    const knocked = groups.lost.length + groups.partial.length + groups.borrows.length;
+    if (cachedEffects !== effects) {
+      cachedEffects = effects;
+      const groups = { quiet: [], lost: [], partial: [], borrows: [] };
+      const hitMuscle = new Map();
+      data.chem.forEach(([a, b], i) => {
+        if (!paths[i]) return;
+        const e = a < nN ? effects[a] : 'none';
+        groups[e === 'none' ? 'quiet' : e].push(i);
+        if (e !== 'none' && b >= nN && hitMuscle.get(b) !== 'lost') hitMuscle.set(b, e);
+      });
+      cachedChem = { groups, hitMuscle, knocked: groups.lost.length + groups.partial.length + groups.borrows.length };
+      quietKey = '';
+    }
+    const { groups, hitMuscle, knocked } = cachedChem;
     const fade = selected == null ? 1 : 0.22;
     // Lines take on their new colour while the signals on them come to a stop.
     const turned = clamp((progress - 0.3) / 0.6, 0, 1);
@@ -270,7 +295,17 @@ export function createMap(canvas, data, { kind, onPick }) {
     ctx.save();
     ctx.clip(outline);
     const quiet = whole ? (knocked ? 0.022 : 0.05) : (knocked ? 0.035 : 0.09);
-    strokePaths(ctx, groups.quiet, '#47666c', quiet * fade, 0.7);
+    const qKey = `${layoutVer}:${selected != null ? 1 : 0}:${quiet}`;
+    if (!quietLayer || quietKey !== qKey) {
+      quietKey = qKey;
+      quietLayer = makeLayer(qctx => {
+        qctx.save();
+        qctx.clip(outline);
+        strokePaths(qctx, groups.quiet, '#47666c', quiet * fade, 0.7);
+        qctx.restore();
+      });
+    }
+    ctx.drawImage(quietLayer, 0, 0, w, h);
     const styles = [['borrows', BORROW, [2, 3], 0.9, 0.4], ['partial', PART, [6, 4], 1.4, 0.9], ['lost', LOST, [], 1.6, 1]];
     for (const [name, color, dash, width, strength] of styles) {
       const ids = groups[name];
@@ -281,7 +316,10 @@ export function createMap(canvas, data, { kind, onPick }) {
     }
     const main = groups.lost.length ? ['lost', LOST] : ['partial', PART];
     if (selected == null && groups[main[0]].length) signals(ctx, groups[main[0]], main[1], progress);
-    if (showGaps) gaps(ctx);
+    if (showGaps) {
+      if (!gapsLayer) gapsLayer = makeLayer(gctx => { gctx.save(); gctx.clip(outline); gaps(gctx); gctx.restore(); });
+      ctx.drawImage(gapsLayer, 0, 0, w, h);
+    }
     ctx.restore();
 
     // Muscles: small bars along the back and belly.

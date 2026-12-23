@@ -80,6 +80,11 @@ def main():
         page.keyboard.press("Enter")
         expect(page.locator("#selected h2")).to_have_text("RICL")
         expect(page.locator("#verdict")).to_contain_text("no clear evidence that losing any messenger breaks more routes")
+        click(page, "#quizToggle")
+        expect(page.locator("#real")).to_contain_text("Guess what")
+        click(page, ".guess-btn >> nth=0")
+        expect(page.locator(".guess-feedback")).to_be_visible()
+        click(page, "#quizToggle")
         page.close()
 
         # The first screen: finding, worm and real-mutant panel on a laptop, in reading order on a phone.

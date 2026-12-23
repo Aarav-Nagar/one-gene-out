@@ -64,11 +64,32 @@ async function start() {
   arrange();
   const redraw = () => maps.forEach(m => m.draw(state));
 
+  const PLAIN_TRAITS = {
+    'unc-25': 'GABA · shrinks',
+    'unc-47': 'GABA · no pump',
+    'eat-4': 'glutamate · touch',
+    'cha-1': 'ACh · slow/small',
+    'unc-17': 'ACh · can kill',
+    'tph-1': 'serotonin · fat/eggs',
+    'cat-2': 'dopamine · food cue',
+    'tdc-1': 'tyr/oct · turns',
+    'tbh-1': 'octopamine · hunger',
+  };
+  let quizMode = false;
+  let guessAnswer = null;
+
+  function guessBucket(k) {
+    const pctVal = (k.chem.lost / k.chem.total) * 100;
+    if (pctVal < 2) return 'few';
+    if (pctVal <= 15) return 'some';
+    return 'many';
+  }
+
   // Gene picker
   const picker = $('genes');
   for (const gene of [null, ...genes.genes]) {
     const input = el('input', { type: 'radio', name: 'gene', value: gene ? gene.id : 'none', onchange: () => choose(gene) });
-    const messenger = gene ? gene.removes.map(k => PATHWAY_NAMES[k]).join(', ') : 'normal worm';
+    const messenger = gene ? (PLAIN_TRAITS[gene.id] || gene.removes.map(k => PATHWAY_NAMES[k]).join(', ')) : 'normal worm';
     picker.append(el('label', { class: gene ? '' : 'plain' }, input, el('span', {}, el('b', {}, gene ? gene.id : 'none'), el('small', {}, messenger))));
   }
 
@@ -88,6 +109,7 @@ async function start() {
 
   function choose(gene) {
     state.gene = gene;
+    guessAnswer = null;
     const k = knockout(data, gene ? gene.removes : []);
     state.k = k;
     state.effects = k.effects;
@@ -106,6 +128,11 @@ async function start() {
     if (!gene) {
       out.replaceChildren('A normal worm: every neuron has its messengers.');
       note.textContent = `${plural(k.chem.total, 'chemical connection')} and ${plural(k.gapTotal, 'gap junction')} (direct electrical links). Choose a gene to switch off.`;
+      return;
+    }
+    if (quizMode && !guessAnswer) {
+      out.replaceChildren('Make a guess for ', el('i', {}, gene.id), ' before looking at the answer.');
+      note.textContent = 'Pick how many connections go quiet in the panel to reveal the map count and the published mutant experiment.';
       return;
     }
     const what = joinNames(gene.removes);
@@ -137,6 +164,20 @@ async function start() {
     return p;
   }
 
+  function toggleQuiz(nextGene = false) {
+    quizMode = !quizMode || nextGene;
+    if (nextGene || (quizMode && state.gene?.id === 'unc-25')) {
+      const pool = ['tph-1', 'eat-4', 'tdc-1', 'cha-1', 'cat-2'];
+      const cur = state.gene?.id;
+      const pick = pool[(pool.indexOf(cur) + 1) % pool.length];
+      choose(genes.genes.find(g => g.id === pick));
+      return;
+    }
+    guessAnswer = null;
+    sentence();
+    genePanel();
+  }
+
   function genePanel() {
     const { gene, k } = state;
     const box = $('gene'), real = $('real');
@@ -145,10 +186,51 @@ async function start() {
       box.replaceChildren();
       return;
     }
+    const quizToggle = el('button', {
+      type: 'button',
+      class: 'link',
+      id: 'quizToggle',
+      onclick: () => toggleQuiz(false),
+    }, quizMode ? 'Show answers right away' : 'Make a guess first');
+
+    if (quizMode && !guessAnswer) {
+      const choices = [
+        ['few', 'Very few (<2% of links)'],
+        ['some', 'Some (2%–15% of links)'],
+        ['many', 'Many (>15% of links)'],
+      ];
+      const msg = joinNames(gene.removes);
+      const buttons = el('div', { class: 'guess-row' }, ...choices.map(([id, label]) => el('button', {
+        type: 'button',
+        class: 'guess-btn',
+        onclick: () => {
+          guessAnswer = id;
+          sentence();
+          genePanel();
+        },
+      }, label)));
+      real.replaceChildren(
+        el('div', { class: 'real-head' }, el('h2', {}, 'Guess what ', el('i', {}, gene.id), ' does'), quizToggle),
+        el('p', {}, `Switching off ${gene.id} removes ${msg}. Before revealing: how many of the worm's 4,879 chemical links go quiet?`),
+        buttons,
+        el('p', { class: 'small' }, 'Pick an option to compare your hunch with both the connectome math and the real mutant experiment.'),
+      );
+      box.replaceChildren();
+      return;
+    }
+
     const items = gene.real.flatMap(item => [el('p', {}, ...prose(item.text)), cite(item.refs)]);
     const picture = drawing(gene.id);
+    const guessNote = guessAnswer ? el('p', { class: 'guess-feedback' },
+      guessAnswer === guessBucket(k)
+        ? `Good eye: the connectome drops ${pct(k.chem.lost, k.chem.total)} (${fmt(k.chem.lost)} links).`
+        : `Not quite: the connectome actually drops ${pct(k.chem.lost, k.chem.total)} (${fmt(k.chem.lost)} links).`,
+      ' ',
+      el('button', { type: 'button', class: 'link', onclick: () => toggleQuiz(true) }, 'Try another gene →'),
+    ) : null;
     real.replaceChildren(
-      el('h2', {}, 'What real ', el('i', {}, gene.id), ' mutants do'),
+      el('div', { class: 'real-head' }, el('h2', {}, 'What real ', el('i', {}, gene.id), ' mutants do'), quizToggle),
+      ...(guessNote ? [guessNote] : []),
       ...(picture ? [picture] : []),
       ...items,
       el('p', { class: 'small' }, ...prose(gene.job)),
