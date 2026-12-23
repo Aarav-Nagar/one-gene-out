@@ -170,6 +170,11 @@ with sync_playwright() as p:
     page.locator(".genes label:has-text('none')").click()
     page.evaluate('text => { document.getElementById("cap").textContent = text; }', flat[0][0])
     time.sleep(3)
+    # A short magenta flash marks, in the recording itself, where the narration starts.
+    page.evaluate('() => { const f = document.createElement("div"); f.id = "flash"; f.style.cssText = '
+                  '"position:fixed;inset:0;background:#ff00ff;z-index:99"; document.body.append(f); }')
+    time.sleep(0.6)
+    page.evaluate('() => document.getElementById("flash").remove()')
     start, at, starts = time.monotonic(), 0.0, []
     for (caption, _, action), length, gap in zip(flat, lengths, gaps):
         starts.append(time.monotonic() - start)
@@ -198,11 +203,14 @@ mix = ''.join(f'[{i}]adelay={int(starts[i] * 1000)}:all=1[a{i}];' for i in range
 mix += ''.join(f'[a{i}]' for i in range(len(flat))) + f'amix=inputs={len(flat)}:normalize=0,apad=whole_dur={elapsed:.2f}[a]'
 subprocess.run([ff, '-y', '-loglevel', 'error', *inputs, '-filter_complex', mix, '-map', '[a]', '-ar', '44100',
                 str(tmp / 'all.wav')], check=True)
-info = subprocess.run([ff, '-i', raw], capture_output=True, text=True).stderr
-h, m, s = re.search(r'Duration: (\d+):(\d+):([\d.]+)', info).groups()
-skip = max(0, int(h) * 3600 + int(m) * 60 + float(s) - elapsed)
+# One pixel per frame: the video starts on the first frame after the flash.
+pixels = subprocess.run([ff, '-loglevel', 'error', '-i', raw, '-vf', 'fps=25,scale=1:1', '-pix_fmt', 'rgb24',
+                         '-f', 'rawvideo', '-'], capture_output=True, check=True).stdout
+flash = [i // 3 for i in range(0, len(pixels), 3) if pixels[i] > 200 and pixels[i + 1] < 60 and pixels[i + 2] > 200]
+assert flash, 'the start marker is not in the recording'
+skip = (flash[-1] + 1) / 25
 out.parent.mkdir(parents=True, exist_ok=True)
 subprocess.run([ff, '-y', '-loglevel', 'error', '-ss', f'{skip:.2f}', '-i', raw, '-i', str(tmp / 'all.wav'),
-                '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', '-r', '25', '-c:a', 'aac', '-shortest',
+                '-t', f'{elapsed:.2f}', '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', '-r', '25', '-c:a', 'aac', '-shortest',
                 '-movflags', '+faststart', str(out)], check=True)
 print('saved', out, out.stat().st_size, 'trimmed', round(skip, 2), 'length', round(elapsed, 1))
