@@ -50,6 +50,12 @@ dfn { font-style: normal; font-weight: 700; }
 .genes input:checked + span b { font-weight: 700; }
 .genes .plain input:checked + span b { text-decoration: none; }
 .genes input:focus-visible + span { outline: 3px solid var(--borrow); outline-offset: 2px; }
+@media (min-width: 1200px) and (max-width: 1430px) {
+  /* Keeps all ten choices on one line on common laptop screens. */
+  .genes { gap: 4px; }
+  .genes legend { margin-right: 4px; }
+  .genes label > span { padding: 4px 5px; min-width: 52px; }
+}
 
 .headline { margin: 12px 0; min-height: 5.2rem; }
 .result { font-size: clamp(1.3rem, 2.3vw, 1.95rem); line-height: 1.25; font-weight: 700; margin: 0; max-width: 72ch; text-wrap: balance; }
