@@ -1,6 +1,6 @@
 # One Gene Out
 
-**[Interactive test](https://aarav-nagar.github.io/one-gene-out/twins.html)** · Decide when to withhold a gene identification. Try case 1 and case 2 with and without partial losses, then test two candidates. Trace an individual sender to every target and compare the model with published observations. Added December 28 with OpenAI Codex.
+**[Interactive test](https://aarav-nagar.github.io/one-gene-out/twins.html)** · Nine suspect worms, one unknown. Cross out the ones that do not match, then name the gene or refuse because the evidence cannot separate them. Compare any two genes by hand. Trace an individual sender to every target and compare the model with published observations. Added December 28 with OpenAI Codex.
 
 **Switch off one gene in a model of a tiny worm and see which nerve connections lose their chemical messenger.**
 
