@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One Gene Out | Blind comparison</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;line-height:1.5;font-family:system-ui,sans-serif;color:#172f38;background:#f6f4ec}
+main{max-width:760px;padding:clamp(18px,4vw,42px);margin:4vh auto}
+h1{font:normal clamp(30px,5vw,48px)/1.07 Georgia,serif;margin:.6em 0}
+button,select,input{font:inherit;padding:10px;border:1px solid currentColor;background:white;color:inherit;max-width:100%}
+button,select{cursor:pointer}a{color:inherit;text-underline-offset:4px}button:hover,button:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+footer{margin-top:24px;font-size:.86rem;border-top:1px solid;padding-top:14px}small{font:700 .8rem monospace;letter-spacing:.07em}
+
+body{background:#efece0;color:#2c294e}main{border-top:5px solid #4e428a}select{margin:5px 0}label{display:inline-block;margin-right:18px}
+td,th{text-align:right;padding:.55rem .2rem;border-bottom:1px solid #b6afc0}th:first-child{text-align:left}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#verdict{font:1.25rem/1.4 Georgia,serif;color:#514290}button{background:#46367f;color:white}
+
+</style><main><small>ONE GENE OUT / MODEL CHECK</small>
+<h1>Can the map tell two mutants apart?</h1>
+<p>Choose two genes. Predict whether their quiet connections will be identical. Then compare every chemical link in the worm’s wiring table.</p>
+<label>Specimen A<br><select id="a"></select></label><label>Specimen B<br><select id="b"></select></label>
+<p><button disabled>Same set</button> <button disabled>Different sets</button></p>
+<div id="result" role="status"></div>
+<p>Only a sender losing all its listed messengers counts as quiet. Neurons that only take up the messenger are excluded. Partial losses and electrical links stay out of this comparison. A model match says nothing on its own about behavior. See the original map for observed traits and sources.</p>
+<footer>Built with AI assistance. <a href="./">Open One Gene Out</a></footer></main>
+<script type="module">
+
+import {knockout,joinNames} from './js/model.js';
+const [worm,{genes}]=await Promise.all(['worm','genes'].map(async n=>(await fetch('data/'+n+'.json')).json()));
+const $=id=>document.getElementById(id);
+const buttons=document.querySelectorAll('button');
+for(const id of ['a','b']){
+  genes.forEach((g,i)=>$(id).add(new Option(g.id,i)));
+  $(id).onchange=reset;
+}
+$('b').selectedIndex=1;
+function reset(){
+ const same=$('a').value===$('b').value;
+ $('result').textContent=same?'Choose two different genes.':'';
+ buttons.forEach(b=>b.disabled=same);
+}
+reset();
+buttons.forEach((button,guess)=>button.onclick=()=>{
+ const pair=[genes[$('a').value],genes[$('b').value]];
+ const [a,b]=pair.map(g=>knockout(worm,g.removes));
+ const shared=worm.chem.filter(([i])=>a.effects[i]==='lost'&&b.effects[i]==='lost').length;
+ const diff=a.chem.lost+b.chem.lost-2*shared;
+ const row=(label,x,y)=>'<tr><th scope="row">'+label+'</th><td>'+x+'</td><td>'+y+'</td></tr>';
+ $('result').innerHTML='<p id="verdict">'+(guess===Number(diff>0)?'Correct. ':'Check your prediction. ')+shared+' quiet links in common, '+diff+' differing out of '+worm.chem.length+'.</p><table><tr><th>Model</th><th>'+pair[0].id+'</th><th>'+pair[1].id+'</th></tr>'+row('Quiet links',a.chem.lost,b.chem.lost)+row('Partial losses',a.chem.partial,b.chem.partial)+row('Only here',a.chem.lost-shared,b.chem.lost-shared)+row('To muscle',a.toMuscle.lost,b.toMuscle.lost)+'</table><p>'+pair.map(g=>g.id+' helps '+(g.action==='load'?'load into vesicles':'make')+' the following messenger(s): '+joinNames(g.removes)).join('. ')+'. '+(diff?'Try unc-25 against unc-47 as a control.':a.chem.partial!==b.chem.partial?'Same quiet set, different partial losses.':'Matching quiet sets do not establish matching biology.')+'</p>';
+ for(const gene of pair){
+   const note=document.createElement('p');
+   note.textContent=gene.id+' · '+gene.real[0].text;
+   $('result').append(note);
+ }
+});
+
+</script></html>
