@@ -21,9 +21,20 @@ h2{font:1.55rem Georgia,serif}summary{cursor:pointer;color:#46367f}
 #overlap{display:flex;gap:0;height:18px;margin-top:1em;background:#dad6ca}
 #overlap i{background:#4b4180}#overlap i:first-child{background:#196964}#overlap i:last-child{background:#a74014}
 #contrast{display:inline-block;margin:1em 0;text-underline-offset:4px}
+#mystery{border-block:1px solid #827b99;padding:1em 0}summary{cursor:pointer;font-weight:700;margin-bottom:.7em}
+#mystery label{margin:0 0 .4em;max-width:100%}#explanation:not(:empty){background:#fffdf5;padding:.85em;border-left:4px solid #4b4180}
 </style><main><small>ONE GENE OUT / MODEL CHECK</small>
-<h1>Can the map tell two mutants apart?</h1>
-<p>Two genes can do different jobs and still silence the same links in the model. Predict whether the two sets match, then inspect a sender in the worm’s wiring table.</p>
+<h1>When should you refuse to name a gene?</h1>
+<p>A classmate says the wiring map proves which gene is missing. Test the claim against all nine possibilities in this model.</p>
+<details open id="mystery"><summary>Case file · Can you rule out every alternative?</summary>
+<label>Unknown specimen<br><select id="case"></select></label>
+<label>Available evidence<br><select id="clue"><option>Quiet links only</option><option>Quiet and partial links</option><option>Add the gene’s job (make or load)</option></select></label>
+<p id="clues"></p>
+<details><summary>Compare all nine model predictions</summary>
+<table style="width:100%;text-align:left"><thead><tr><th>Gene</th><th>Quiet</th><th>Partial</th><th>Job</th></tr></thead><tbody id="key"></tbody></table>
+<p>Cross out mismatches using only the clues you have. Quiet means every modeled messenger is lost. Partial means at least one remains and at least one is lost.</p></details><label>Your conclusion<br><select id="prediction"></select></label>
+<p id="explanation" role="status"></p></details>
+<h2>Check a pair by hand</h2><p>Two genes can do different jobs and still silence the same links in the model. Predict whether the two sets match, then inspect a sender in the worm’s wiring table.</p>
 <label>Specimen A<br><select id="a"></select></label><label>Specimen B<br><select id="b"></select></label>
 <p><button disabled>Same set</button> <button disabled>Different sets</button></p>
 <div id="result"></div>
@@ -38,6 +49,45 @@ const [worm,{genes,refs}]=await Promise.all(['worm','genes'].map(async n=>(await
 });
 const $=id=>document.getElementById(id);
 const buttons=document.querySelectorAll('button');
+const profiles=genes.map(g=>knockout(worm,g.removes));
+genes.forEach((g,i)=>{
+ const row=$('key').insertRow(),chem=profiles[i].chem;
+ for(const value of [g.id,chem.lost,chem.partial,g.action])row.insertCell().textContent=value;
+});
+const order=[0,7,2,4,8,1,5,3,6];
+order.forEach((id,i)=>$('case').add(new Option('Case '+(i+1),id)));
+$('prediction').add(new Option('Choose a conclusion',''));
+$('prediction').add(new Option('Several genes still fit','many'));
+genes.forEach(g=>$('prediction').add(new Option(g.id,g.id)));
+function puzzle(){
+ const id=Number($('case').value),level=$('clue').selectedIndex;
+ const model=profiles[id],gene=genes[id];
+ const describe=k=>k==='make'?'make a messenger':'load a messenger into vesicles';
+ const counts=p=>[p.chem.lost,p.chem.partial];
+ const matching=genes.filter((g,i)=>counts(profiles[i])[0]===model.chem.lost&&
+    (level<1||profiles[i].chem.partial===model.chem.partial)&&(level<2||gene.action===g.action));
+ $('clues').textContent=model.chem.lost+' quiet links'+(level>0?', '+model.chem.partial+' partial losses':'')+(level>1?'. Independent clue: the gene helps '+describe(gene.action):'')+'. Compare counts only within these nine modeled cases.';
+ $('prediction').value='';$('explanation').textContent='';
+ $('prediction').onchange=()=>{
+  const answer=$('prediction').value;
+  if(!answer){$('explanation').textContent='';return}
+  const right=matching.length>1?'many':matching[0].id;
+  const extra=matching.length===1?'This only identifies a model case. It cannot diagnose a real animal.':
+   level===0?'Try adding partial losses. Do they separate the candidates?':'The counts still tie. The gene’s job is a separate clue that the wiring table cannot supply.';
+  $('explanation').textContent=(answer===right?'Correct. ':'Reconsider. ')+matching.length+' of 9 fit: '+matching.map(g=>g.id).join(', ')+'. '+extra;
+  const alternative=matching[1]??genes.find((g,i)=>g!==gene&&profiles[i].chem.lost===model.chem.lost)??genes.find(g=>g!==gene);
+  $('a').value=genes.indexOf(matching[0]);
+  $('b').value=genes.indexOf(alternative);
+  for(const candidate of matching){
+   const ref=refs[candidate.real[0].refs[0]],link=document.createElement('a');
+   link.href=ref.url;link.textContent=candidate.id+' · '+ref.short;link.title=ref.title;
+   $('explanation').append(document.createElement('br'),link);
+  }
+  reset();
+ };
+}
+$('case').onchange=$('clue').onchange=()=>{puzzle();reset()};
+puzzle();
 for(const id of ['a','b']){
   genes.forEach((g,i)=>$(id).add(new Option(g.id,i)));
   $(id).onchange=reset;

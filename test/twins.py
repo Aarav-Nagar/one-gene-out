@@ -13,6 +13,17 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     page.goto(f"http://127.0.0.1:{server.server_port}/twins.html")
     page.click("button")
     expect(page.locator("#verdict")).to_contain_text("325 quiet links in common, 0 differing")
+    page.click("#mystery details summary")
+    expect(page.locator("#key tr")).to_have_count(9)
+    for i, gene in enumerate(["unc-25","unc-47","eat-4","cha-1","unc-17","tph-1","cat-2","tdc-1","tbh-1"]):
+        page.select_option("#case", str(i))
+        for level in range(3):
+            page.select_option("#clue", index=level)
+            tied = (i in [0,1,3,4] and level < 2) or (i in [7,8] and level == 0)
+            page.select_option("#prediction", "many" if tied else gene)
+            expect(page.locator("#explanation")).to_contain_text("Correct.")
+            expect(page.locator("#explanation a")).to_have_count(2 if tied else 1)
+    page.select_option("#a","0")
     page.select_option("#b", "0")
     expect(page.locator("button").first).to_be_disabled()
     for a in range(9):
