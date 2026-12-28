@@ -39,9 +39,16 @@ async function start() {
   const order = data.neurons.map((n, i) => i).sort((a, b) => data.neurons[a].pos[0] - data.neurons[b].pos[0] || a - b);
 
   const state = { gene: null, effects: [], k: null, selected: null, showGaps: false, progress: 1, clock: 0 };
+  // The whole worm is a solid 3D body where the browser can draw one, and a flat map where it can't.
+  const solid = await import('./worm3d.js').then(m => m.createWorm3D($('whole'), data, { onPick: select })).catch(() => null);
+  const elle = solid && await import('./elle.js').then(m => m.createElle()).catch(() => null);
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  // Nothing moves if the reader asked for that, or if the computer can't keep up.
+  const resting = () => calm.matches || !!solid?.resting();
+  document.body.classList.toggle('flat', !solid);
   const maps = [
     createMap($('head'), data, { kind: 'head', onPick: select }),
-    createMap($('whole'), data, { kind: 'whole', onPick: select }),
+    solid ?? createMap($('whole'), data, { kind: 'whole', onPick: select }),
   ];
   const layout = () => {
     maps[0].layout();
@@ -56,13 +63,14 @@ async function start() {
       $('wholeFig').after($('real'));
       $('headFig').after($('intro'));
     } else {
-      $('finder').after($('real'));
+      $('finder').before($('real'));
       document.querySelector('header.top').append($('intro'));
     }
   };
   narrow.addEventListener('change', arrange);
   arrange();
-  const redraw = () => maps.forEach(m => m.draw(state));
+  const redraw = () => { maps.forEach(m => m.draw(state)); elle?.draw(state.clock, resting()); };
+  const talk = guessing => { elle?.show(state.gene?.id ?? 'none', guessing, state.clock); };
 
   const PLAIN_TRAITS = {
     'unc-25': 'GABA · shrinks',
@@ -96,9 +104,11 @@ async function start() {
   let frame = 0, pulseBegan = 0;
   function animate() {
     cancelAnimationFrame(frame);
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { state.progress = 1; redraw(); return; }
+    const rest = () => { state.progress = 1; redraw(); };
+    if (resting()) { rest(); return; }
     pulseBegan = performance.now();
     const step = now => {
+      if (resting()) { rest(); return; }
       const t = state.selected != null ? 1 : Math.min(1, Math.max(0, (now - pulseBegan) / 2600));
       state.progress = t;
       state.clock = now * 0.001;
@@ -116,6 +126,7 @@ async function start() {
     state.effects = k.effects;
     picker.querySelector(`input[value="${gene ? gene.id : 'none'}"]`).checked = true;
     sentence();
+    chips();
     genePanel();
     if (state.selected != null) neuronPanel();
     if ($('tableBox').open) table();
@@ -156,6 +167,15 @@ async function start() {
     note.textContent = notes.join(' ').replaceAll('"Quiet"', '“Quiet”');
   }
 
+  // The few colors in the picture right now, named on top of it.
+  function chips() {
+    const { k } = state, list = [['gold', 'Still talking']];
+    if (k.chem.lost) list.push(['lost', 'Gone quiet']);
+    if (k.chem.partial) list.push(['part', 'One of two messengers left']);
+    if (k.chem.borrows) list.push(['borrow', 'Only borrowed it']);
+    $('chips').replaceChildren(...list.map(([kind, words]) => el('li', { class: kind }, words)));
+  }
+
   function cite(ids) {
     const p = el('p', { class: 'cite' }, 'Source: ');
     ids.forEach((id, i) => {
@@ -182,8 +202,9 @@ async function start() {
   function genePanel() {
     const { gene, k } = state;
     const box = $('gene'), real = $('real');
+    talk(Boolean(gene) && quizMode && !guessAnswer);
     if (!gene) {
-      real.replaceChildren(el('h2', {}, 'A normal worm'), el('p', {}, 'A gene is an instruction for building one part of a cell. A mutant is a worm in which a gene is broken. Choose one above.'));
+      real.replaceChildren(el('h2', {}, 'A normal worm'), ...(elle ? [elle.figure] : []), el('p', {}, 'A gene is an instruction for building one part of a cell. A mutant is a worm in which a gene is broken. Choose one above.'));
       box.replaceChildren();
       return;
     }
@@ -212,6 +233,7 @@ async function start() {
       }, label)));
       real.replaceChildren(
         el('div', { class: 'real-head' }, el('h2', {}, 'Guess what ', el('i', {}, gene.id), ' does'), quizToggle),
+        ...(elle ? [elle.figure] : []),
         el('p', {}, `Switching off ${gene.id} removes ${msg}. Before revealing: how many of the worm's 4,879 chemical links go quiet?`),
         buttons,
         el('p', { class: 'small' }, 'Pick an option to compare your hunch with both the connectome math and the real mutant experiment.'),
@@ -221,7 +243,7 @@ async function start() {
     }
 
     const items = gene.real.flatMap(item => [el('p', {}, ...prose(item.text)), cite(item.refs)]);
-    const picture = drawing(gene.id);
+    const picture = elle ? elle.figure : drawing(gene.id);
     const guessNote = guessAnswer ? el('p', { class: 'guess-feedback' },
       guessAnswer === guessBucket(k)
         ? `Good eye: the connectome drops ${pct(k.chem.lost, k.chem.total)} (${fmt(k.chem.lost)} links).`
@@ -337,6 +359,17 @@ async function start() {
   analysis(results);
 
   $('replay').addEventListener('click', () => { state.selected = null; select(null); animate(); });
+  if (solid) {
+    const look = where => {
+      solid.look(where);
+      $('lookWhole').setAttribute('aria-pressed', where === 'whole');
+      $('lookHead').setAttribute('aria-pressed', where === 'head');
+    };
+    $('lookWhole').addEventListener('click', () => look('whole'));
+    $('lookHead').addEventListener('click', () => look('head'));
+    $('turnLeft').addEventListener('click', () => solid.turnBy(-0.35, 0));
+    $('turnRight').addEventListener('click', () => solid.turnBy(0.35, 0));
+  }
   const resize = () => { layout(); redraw(); };
   let width = 0;
   new ResizeObserver(() => {
@@ -348,7 +381,7 @@ async function start() {
   width = $('head').clientWidth;
   choose(genes.genes[0]);
   // Where a neuron is drawn in the head view; the browser test clicks it.
-  window.oneGeneOut = { spot: name => maps[0].position(byName.get(name)) };
+  window.oneGeneOut = { spot: name => maps[0].position(byName.get(name)), solid };
   document.body.dataset.ready = 'true';
 }
 

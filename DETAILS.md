@@ -95,7 +95,9 @@ connections (p = 0.0039) and when neurons keeping a second messenger are cut too
 
 The raw files are not redistributed here. `docs/data/worm.json` is a derived table: cell
 names, types, messengers, positions and connection weights. The fonts are Atkinson
-Hyperlegible Next (SIL OFL, `docs/fonts/OFL.txt`).
+Hyperlegible Next (SIL OFL, `docs/fonts/OFL.txt`) and Host Grotesk (SIL OFL,
+`docs/fonts/HOST-GROTESK-LICENSE.txt`). The 3D pictures use three.js (MIT,
+`docs/vendor/THREE-LICENSE.txt`), stored with the page.
 
 **Counts checked against the paper:** 302 neurons and 95 body-wall muscles match. The paper's
 text gives 4,887 chemical and 1,447 gap junction connections; the published matrices give
@@ -115,8 +117,10 @@ connections, and 3.6% of non-pharyngeal neuron-to-neuron ones, by extrapolation.
 neuropeptide signalling are missing, and mutants can compensate during development. Muscle
 positions are placed by rule. The body outline is drawn by hand to fit the positions, not
 measured; the small whole-worm picture is drawn thicker than life when the screen is narrow
-(the page says so); the head view is straightened and dots are nudged apart. The two little
-worm drawings (unc-25 and tdc-1) are illustrations of published behaviour, not data.
+(the page says so); the head view is straightened and dots are nudged apart. In the 3D
+worm the neuron positions are data; the skin, organs, eggs, muscles and crawling are drawn.
+Elle, the cartoon worm, and the flat unc-25 and tdc-1 drawings illustrate published behaviour
+and are not data. Where a browser has no 3D, the page shows the flat map instead.
 
 ## AI disclosure
 

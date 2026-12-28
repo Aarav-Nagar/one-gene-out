@@ -39,6 +39,8 @@ function smooth(points) {
 }
 export const midline = smooth(MIDLINE);
 export const radius = smooth(RADIUS);
+// Half the thickness of the feeding pump, drawn by hand: two bulbs with a narrow neck between.
+export const pharynx = smooth([[-360, 2], [-340, 6], [-318, 7], [-300, 13], [-286, 11], [-276, 5.5], [-266, 5], [-252, 13], [-240, 12], [-231, 4]]);
 
 /** Body coordinates [u, v] for every neuron and muscle. */
 export function bodyPositions(data) {
@@ -204,8 +206,7 @@ export function createMap(canvas, data, { kind, onPick }) {
     ctx.stroke();
 
     // Pharynx: 3D sculpted muscular feeding pump with two warm brass-toned bulbs and inner lumen line.
-    const shape = [[-360, 2], [-340, 6], [-318, 7], [-300, 13], [-286, 11], [-276, 5.5], [-266, 5], [-252, 13], [-240, 12], [-231, 4]];
-    const half = smooth(shape);
+    const half = pharynx;
     ctx.beginPath();
     for (const side of [1, -1]) {
       for (let s = 0; s <= 90; s++) {
@@ -426,11 +427,6 @@ export function createMap(canvas, data, { kind, onPick }) {
       ctx.font = '700 12px Atkinson, sans-serif'; ctx.fillStyle = '#3b4c53'; ctx.textBaseline = 'alphabetic';
       if (vertical) { ctx.fillText('belly', 8, h - 8); ctx.fillText('back', w - 38, h - 8); ctx.fillText('nose ↑', 8, 16); }
       else { ctx.fillText('back', w - 38, 16); ctx.fillText('belly', w - 38, h - 8); ctx.fillText('← nose', 8, 16); }
-      // Brass optical specimen corner ticks & 50 µm calibration bar.
-      ctx.strokeStyle = 'rgba(181,132,56,.65)'; ctx.lineWidth = 1.6;
-      for (const [cx, cy, sx, sy] of [[8, 22, 1, 1], [w - 8, 22, -1, 1], [8, h - 18, 1, -1], [w - 8, h - 18, -1, -1]]) {
-        ctx.beginPath(); ctx.moveTo(cx + sx * 10, cy); ctx.lineTo(cx, cy); ctx.lineTo(cx, cy + sy * 10); ctx.stroke();
-      }
       labels(ctx, effects, selected, partners);
     } else {
       // The part shown enlarged.

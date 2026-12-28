@@ -113,6 +113,37 @@ def main():
         overflow = small.evaluate("document.documentElement.scrollWidth - innerWidth")
         assert overflow <= 0, f"page overflows 320 px by {overflow}"
         browser.close()
+
+        # The solid worm and Elle, drawn without a graphics card. A computer this slow must come to rest.
+        browser = p.chromium.launch(args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
+        for motion in ("reduce", "no-preference"):
+            deep = browser.new_page(viewport={"width": 1440, "height": 900}, reduced_motion=motion)
+            deep.on("pageerror", lambda e: errors.append(str(e)))
+            deep.goto(url)
+            deep.wait_for_selector("body[data-ready]")
+            assert not deep.evaluate("document.body.classList.contains('flat')"), "no 3D worm"
+            deep.wait_for_function("oneGeneOut.solid.resting()", timeout=30000)
+            canvas = deep.locator(".elle canvas")
+            expect(canvas).to_be_visible()
+            deep.wait_for_function("document.querySelector('.elle canvas').width !== 300")
+            expect(deep.locator(".says")).to_have_text("My back and belly tighten together. I shrink!")
+            before = deep.evaluate("oneGeneOut.solid.position(0)")
+            click(deep, "#lookHead")
+            expect(deep.locator("#lookHead")).to_have_attribute("aria-pressed", "true")
+            assert deep.evaluate("oneGeneOut.solid.position(0)") != before, "the camera did not move"
+            deep.close()
+        browser.close()
+
+        # With no 3D at all the flat map stands in, without camera buttons.
+        browser = p.chromium.launch(args=["--disable-gpu", "--disable-3d-apis"])
+        plain = browser.new_page(viewport={"width": 1440, "height": 900})
+        plain.on("pageerror", lambda e: errors.append(str(e)))
+        plain.goto(url)
+        plain.wait_for_selector("body[data-ready]")
+        expect(plain.locator("#whole")).to_be_visible()
+        expect(plain.locator("#lookHead")).to_be_hidden()
+        expect(plain.locator("#real .drawing svg")).to_be_visible()
+        browser.close()
     server.shutdown()
     assert not errors, errors
     print("browser test passed")
