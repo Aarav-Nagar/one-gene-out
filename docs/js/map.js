@@ -4,7 +4,7 @@
 // body (positive towards the back). The neuron positions come from the data. The outline,
 // pharynx and gut are drawn by hand around them.
 
-const INK = '#14242b', LOST = '#b0005a', PART = '#8a5200', BORROW = '#12536d';
+const INK = '#15252b', LOST = '#a61152', PART = '#915200', BORROW = '#115872';
 
 // The height of the body's midline above zero, nose to tail. It follows the gentle bend of
 // the model the positions come from.
@@ -167,7 +167,7 @@ export function createMap(canvas, data, { kind, onPick }) {
   function drawBody(ctx) {
     ctx.save();
     ctx.shadowColor = 'rgba(20,36,43,.30)'; ctx.shadowBlur = 14; ctx.shadowOffsetX = 5; ctx.shadowOffsetY = 7;
-    ctx.fillStyle = '#e9eeec'; ctx.fill(outline);
+    ctx.fillStyle = '#ede3cc'; ctx.fill(outline);
     ctx.restore();
 
     ctx.save();
@@ -179,8 +179,8 @@ export function createMap(canvas, data, { kind, onPick }) {
       ctx.stroke(outline); ctx.restore();
     };
     const k = whole ? 0.5 : 1;
-    rim(-4 * k, -5 * k, 'rgba(46,78,84,.22)', 9 * k, 12 * k);
-    rim(3 * k, 4 * k, 'rgba(255,255,255,.95)', 6 * k, 8 * k);
+    rim(-4 * k, -5 * k, 'rgba(46,78,84,.20)', 9 * k, 12 * k);
+    rim(3 * k, 4 * k, 'rgba(255,250,238,.92)', 6 * k, 8 * k);
 
     // Pharynx: the feeding pump, with its two bulbs.
     const shape = [[-360, 2], [-340, 6], [-318, 7], [-300, 13], [-286, 11], [-276, 5.5], [-266, 5], [-252, 13], [-240, 12], [-231, 4]];
@@ -408,7 +408,7 @@ export function createMap(canvas, data, { kind, onPick }) {
         if (box[0] < 0 || box[2] > w || box[1] < 0 || box[3] > h) continue;
         if (boxes.some(b => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
         boxes.push(box);
-        ctx.fillStyle = 'rgba(244,247,246,.93)';
+        ctx.fillStyle = 'rgba(251,245,230,.95)';
         ctx.fillRect(box[0], box[1], box[2] - box[0], box[3] - box[1]);
         ctx.fillStyle = color; ctx.fillText(text, x + dx, y + dy);
         return;

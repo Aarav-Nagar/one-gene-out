@@ -1,7 +1,7 @@
 // Simple drawings of two published behaviours. They are illustrations, not data or
 // recordings, and each says so. Genes whose behaviour can't be drawn honestly have none.
 
-const INK = '#14242b', MARK = '#b0005a';
+const INK = '#15252b', MARK = '#a61152';
 
 /** A tapered worm along a wavy midline, head at the left. swing bends only the head. */
 function worm(x, y, length, thick, waves, amp, swing = 0) {
@@ -17,7 +17,7 @@ function worm(x, y, length, thick, waves, amp, swing = 0) {
   return `M${top.join('L')}L${bottom.join('L')}Z`;
 }
 
-const body = d => `<path d="${d}" fill="#c6d3d1" stroke="${INK}" stroke-width="1.4" stroke-linejoin="round"/>`;
+const body = d => `<path d="${d}" fill="#dcd1b8" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/>`;
 const ghost = d => `<path d="${d}" fill="none" stroke="${MARK}" stroke-width="1.2" stroke-dasharray="3 2.5"/>`;
 const text = (x, y, words, extra = '') => `<text x="${x}" y="${y}" font-size="12" fill="${INK}" ${extra}>${words}</text>`;
 const arrow = (d, color = INK) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`;
