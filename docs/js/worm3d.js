@@ -4,7 +4,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { bend, blobs, GLSL, hasWebGL, LONG, makeSpine, NOSE, studio, TAIL, tube } from './bend.js';
 import { midline, pharynx, radius } from './map.js';
 
-const THICK = 1.3;
+const THICK = 1.15;
 const GOLD = '#ffc65c', LOST = '#ff2f8e', PART = '#ff9436', BORROW = '#5cc8f2', WHITE = '#ffffff';
 const CODE = { none: 0, lost: 1, partial: 2, borrows: 3 };
 // Glows, but settles on its own color where many lines cross instead of burning to white.
@@ -81,7 +81,7 @@ export function createWorm3D(canvas, data, { onPick }) {
   caster.castShadow = true;
   caster.customDepthMaterial = bend(new THREE.MeshDepthMaterial({ name: 'depth', depthPacking: THREE.RGBADepthPacking }), uniforms);
 
-  // Organs, drawn by hand.
+  // Organs, drawn by hand in muted bone and olive so magenta stays reserved for neurons.
   const flesh = (name, color, opacity, pattern) => bend(new THREE.MeshPhysicalMaterial({
     name, color, transparent: true, opacity, depthWrite: false, roughness: 0.42, clearcoat: 0.5, clearcoatRoughness: 0.4, envMapIntensity: 0.8,
   }), uniforms, shader => {
@@ -93,23 +93,23 @@ export function createWorm3D(canvas, data, { onPick }) {
           mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z); }
       void main() {`);
   });
-  add(tube(-359, -231, pharynx, { rings: 120, sides: 30 }), flesh('pharynx', '#e8896a', 0.62, `
+  add(tube(-359, -231, pharynx, { rings: 120, sides: 30 }), flesh('pharynx', '#b9a98a', 0.42, `
       float stripe = sin(atan(vBody.z, vBody.y) * 14.0) * 0.5 + 0.5;
       diffuseColor.rgb *= 0.74 + 0.34 * stripe;
-      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.45, 0.1, 0.06), smoothstep(5.0, 1.0, abs(vBody.x + 249.0)) * 0.7);`), 2);
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.2, 0.16, 0.1), smoothstep(5.0, 1.0, abs(vBody.x + 249.0)) * 0.7);`), 2);
   const gutHalf = u => radius(u) * (0.47 + 0.045 * Math.sin(u * 0.07) + 0.02 * Math.sin(u * 0.17)) * smooth((u + 231) / 14) * smooth((392 - u) / 40) + 0.3;
-  add(tube(-230, 392, gutHalf, { rings: 220, sides: 28, middle: u => [radius(u) * 0.16 * Math.sin(u * 0.018), radius(u) * 0.1 * Math.sin(u * 0.011 + 1)] }), flesh('gut', '#a8895a', 0.62, `
+  add(tube(-230, 392, gutHalf, { rings: 220, sides: 28, middle: u => [radius(u) * 0.16 * Math.sin(u * 0.018), radius(u) * 0.1 * Math.sin(u * 0.011 + 1)] }), flesh('gut', '#7f8a63', 0.42, `
       float lumps = grain(vBody * 0.32), fine = grain(vBody * 1.1);
       diffuseColor.rgb *= 0.45 + 0.75 * lumps + 0.4 * fine * fine;
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.2, 0.06), smoothstep(0.62, 0.8, grain(vBody * 0.55 + 7.0)) * 0.6);`), 2);
   const eggs = [-28, 8, 45, 83, 120].map((u, i) => ({ at: [u, -radius(u) * 0.42, (i % 2 ? 1 : -1) * 5], size: [16, 11, 11], roll: 0 }));
-  add(blobs(eggs, 14), flesh('eggs', '#f4e2bd', 0.68, 'diffuseColor.rgb *= 0.72 + 0.5 * grain(vBody * 0.45);'), 3);
+  add(blobs(eggs, 14), flesh('eggs', '#dfe3cf', 0.45, 'diffuseColor.rgb *= 0.72 + 0.5 * grain(vBody * 0.45);'), 3);
 
   // Muscles.
   const strap = blobs(strips, 8), strapId = strap.userData.id;
   const strapColor = new THREE.Float32BufferAttribute(new Float32Array(strapId.length * 3), 3);
   strap.setAttribute('color', strapColor);
-  add(strap, bend(new THREE.MeshPhysicalMaterial({ name: 'muscle', vertexColors: true, transparent: true, opacity: 0.5, depthWrite: false, roughness: 0.4, clearcoat: 0.6 }), uniforms), 4);
+  add(strap, bend(new THREE.MeshPhysicalMaterial({ name: 'muscle', vertexColors: true, transparent: true, opacity: 0.42, depthWrite: false, roughness: 0.4, clearcoat: 0.6 }), uniforms), 4);
 
   // Neurons.
   const ball = new THREE.SphereGeometry(1, 18, 12), cellShape = new THREE.InstancedBufferGeometry();
@@ -117,26 +117,32 @@ export function createWorm3D(canvas, data, { onPick }) {
   cellShape.instanceCount = nN;
   const at = new THREE.InstancedBufferAttribute(new Float32Array(cells.flat()), 3);
   const tint = new THREE.InstancedBufferAttribute(new Float32Array(nN * 4), 4);   // color, size
-  cellShape.setAttribute('iAt', at); cellShape.setAttribute('iTint', tint);
+  const off = new THREE.InstancedBufferAttribute(new Float32Array(nN), 1);       // 1 when the cell has gone quiet
+  cellShape.setAttribute('iAt', at); cellShape.setAttribute('iTint', tint); cellShape.setAttribute('iOff', off);
+  const color = c => ({ value: new THREE.Color().setStyle(c, THREE.LinearSRGBColorSpace) });
   const cellSkin = new THREE.MeshPhysicalMaterial({ name: 'cells', roughness: 0.25, clearcoat: 1 });
   cellSkin.onBeforeCompile = shader => {
-    Object.assign(shader.uniforms, uniforms);
-    shader.vertexShader = GLSL + 'attribute vec3 iAt; attribute vec4 iTint; varying vec3 vTint;\n' + shader.vertexShader
-      .replace('#include <begin_vertex>', 'vTint = iTint.rgb; vec3 transformed = toWorld(iAt) + position * iTint.w;');
-    shader.fragmentShader = 'varying vec3 vTint;\n' + shader.fragmentShader
-      .replace('#include <color_fragment>', 'diffuseColor.rgb = vTint;')
-      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += vTint * 0.38;');
+    Object.assign(shader.uniforms, uniforms, { uTurned: turned, uGold: color(GOLD) });
+    shader.vertexShader = GLSL + 'attribute vec3 iAt; attribute vec4 iTint; attribute float iOff; varying vec3 vTint; varying float vOff;\n' + shader.vertexShader
+      .replace('#include <begin_vertex>', 'vTint = iTint.rgb; vOff = iOff; vec3 transformed = toWorld(iAt) + position * iTint.w;');
+    shader.fragmentShader = 'varying vec3 vTint; varying float vOff; uniform float uTurned; uniform vec3 uGold;\n' + shader.fragmentShader
+      // A working cell is lit from inside. A quiet one goes dark and keeps only a colored edge.
+      .replace('#include <color_fragment>', `float quiet = vOff * uTurned; vec3 lit = mix(vTint, uGold, vOff * (1.0 - uTurned));
+        diffuseColor.rgb = mix(lit, vec3(0.04, 0.014, 0.04), quiet);`)
+      .replace('#include <emissivemap_fragment>', `float edge = pow(1.0 - clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0), 1.6);
+        totalEmissiveRadiance += mix(lit * 0.72, vTint * edge * 1.5, quiet);`);
   };
   add(cellShape, cellSkin);
   const haloShape = new THREE.BufferGeometry();
   haloShape.setAttribute('position', new THREE.Float32BufferAttribute(cells.flat(), 3));
   const haloTint = new THREE.Float32BufferAttribute(new Float32Array(nN * 4), 4);
-  haloShape.setAttribute('aTint', haloTint);
+  const haloOff = new THREE.Float32BufferAttribute(new Float32Array(nN), 1);
+  haloShape.setAttribute('aTint', haloTint); haloShape.setAttribute('aOff', haloOff);
   const pixels = { value: 1 };
   const halos = new THREE.Points(haloShape, new THREE.ShaderMaterial({
-    uniforms: { ...uniforms, uPixels: pixels, uClock: clock }, transparent: true, depthWrite: false, ...GLOW,
-    vertexShader: `${GLSL} attribute vec4 aTint; varying vec4 vTint; uniform float uPixels;
-      void main() { vTint = aTint; vec4 m = modelViewMatrix * vec4(toWorld(position), 1.0); gl_Position = projectionMatrix * m; gl_PointSize = 34.0 * uPixels / -m.z; }`,
+    uniforms: { ...uniforms, uPixels: pixels, uClock: clock, uTurned: turned }, transparent: true, depthWrite: false, ...GLOW,
+    vertexShader: `${GLSL} attribute vec4 aTint; attribute float aOff; varying vec4 vTint; uniform float uPixels, uTurned, uClock;
+      void main() { vTint = aTint; vTint.a *= (1.0 - aOff * uTurned) * (0.85 + 0.15 * sin(uClock * 2.6 + position.x * 0.05)); vec4 m = modelViewMatrix * vec4(toWorld(position), 1.0); gl_Position = projectionMatrix * m; gl_PointSize = 34.0 * uPixels / -m.z; }`,
     fragmentShader: `varying vec4 vTint; void main() { float d = length(gl_PointCoord - 0.5) * 2.0; float a = vTint.a * pow(max(0.0, 1.0 - d), 2.4); gl_FragColor = vec4(vTint.rgb * a, a * 0.7); }`,
   }));
   halos.frustumCulled = false; halos.renderOrder = 7; scene.add(halos);
@@ -172,8 +178,7 @@ export function createWorm3D(canvas, data, { onPick }) {
   const kind = new THREE.Float32BufferAttribute(new Float32Array(fibre.edges.length), 1);
   threads.setAttribute('aKind', kind);
   threads.setIndex(fibre.index);
-  const strength = { value: 0.3 }, hush = { value: 0.05 };
-  const color = c => ({ value: new THREE.Color().setStyle(c, THREE.LinearSRGBColorSpace) });
+  const strength = { value: 0.16 }, hush = { value: 0.05 };
   add(threads, new THREE.ShaderMaterial({
     uniforms: { ...uniforms, uClock: clock, uTurned: turned, uTravel: travel, uFocus: focus, uStrength: strength, uHush: hush,
       cGold: color(GOLD), cLost: color(LOST), cPart: color(PART), cBorrow: color(BORROW), cWhite: color(WHITE) },
@@ -198,13 +203,13 @@ export function createWorm3D(canvas, data, { onPick }) {
         if (vKind > 3.5) {
           c = vKind > 4.5 ? cBorrow : cWhite; float p = exp(-pow((f - fract(uClock * 0.5)) * len / 9.0, 2.0)); a = 0.5 + p;
         } else if (vKind < 0.5) {
-          c = cGold; a = uHush + spark * 0.55 * (1.0 - uFocus);
+          c = cGold; a = uHush + spark * 0.8 * (1.0 - uFocus);
         } else {
           vec3 own = vKind < 1.5 ? cLost : vKind < 2.5 ? cPart : cBorrow;
           c = mix(cGold, own, uTurned);
           float stop = 0.25 + 0.5 * fract(seed * 5.3), q = (f - stop * uTravel) * len;
           float last = exp(-q * q / 34.0) * (1.0 - uTurned);
-          a = uStrength * (vKind > 2.5 ? 0.45 : 1.0) * (0.86 + 0.14 * sin(uClock * 2.0 + seed * 40.0)) + last;
+          a = uStrength * (vKind > 2.5 ? 0.45 : 1.0) * (vKind < 1.5 ? 0.9 : 0.86 + 0.14 * sin(uClock * 2.0 + seed * 40.0)) + last;
           if (vKind > 1.5) a *= 0.55 + 0.45 * step(0.4, fract(f * len / 9.0));   // dashes, so color is not the only cue
         }
         if (uFocus > 0.5 && vKind < 3.5) a *= 0.16;
@@ -224,7 +229,7 @@ export function createWorm3D(canvas, data, { onPick }) {
       ` + shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
         vec2 spot = vAt - vec2(uDrift, 0.0);
         float lawn = n2(spot * 0.009) * 0.55 + n2(spot * 0.031) * 0.3 + n2(spot * 0.11) * 0.15;
-        diffuseColor.rgb *= 0.55 + 0.8 * smoothstep(0.2, 0.85, lawn);`)
+        diffuseColor.rgb *= 0.84 + 0.28 * smoothstep(0.2, 0.85, lawn);`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         vec2 wet = vAt - vec2(uDrift, 0.0);
         float bump = n2(wet * 0.016) * 7.0 + n2(wet * 0.06) * 0.8;
@@ -263,10 +268,11 @@ export function createWorm3D(canvas, data, { onPick }) {
   const view = { yaw: -0.12, pitch: 0.86, zoom: 0, wantYaw: -0.12, wantPitch: 0.86, wantZoom: 0 };
   let w = 0, h = 0, last = null, seen = true, slow = 0, stamp = 0;
   const target = new THREE.Vector3(), headAt = new THREE.Vector3();
+  let pulled = 0;
   function aim(rate) {
     for (const [now, want] of [['yaw', 'wantYaw'], ['pitch', 'wantPitch'], ['zoom', 'wantZoom']]) view[now] += (view[want] - view[now]) * rate;
     const flat = camera.aspect, tall = Math.tan(camera.fov * Math.PI / 360);
-    const whole = Math.max(LONG * 0.88 / (2 * tall * flat), 300 / (2 * tall));
+    const whole = Math.max(LONG * (0.87 - 0.09 * pulled) / (2 * tall * flat), 300 / (2 * tall));
     const near = Math.max(235 / (2 * tall * flat), 150 / (2 * tall));
     const far = whole + (near - whole) * view.zoom;
     spine.toWorld([-262, 0, 0], headAt);
@@ -285,7 +291,8 @@ export function createWorm3D(canvas, data, { onPick }) {
     // A shrinker pulls short, holds, and lets go a little before pulling again.
     const tight = id === 'unc-25' ? smooth((age - 0.9) / 0.7) * (still ? 1 : 0.8 + 0.2 * Math.cos(age * 1.7)) : 0;
     const wag = id === 'tdc-1' ? smooth(age / 0.8) : 0;
-    const wave = 0.78 * (1 - 0.62 * tight), swing = still ? 0.5 : Math.sin(t * 4.2) * 0.8;
+    pulled = tight;
+    const wave = 0.86 * (1 - 0.45 * tight), swing = still ? 0.5 : Math.sin(t * 4.2) * 0.8;
     // The wave runs from nose to tail, which pushes the worm forwards over the plate.
     const length = LONG * (1 - 0.27 * tight), HZ = 0.11, WAVES = 1.18;
     phase += still ? 0 : Math.min(0.1, Math.max(0, t - before)) * HZ * (1 - 0.8 * tight);
@@ -319,8 +326,8 @@ export function createWorm3D(canvas, data, { onPick }) {
     fibre.edges.forEach((e, i) => { kind.array[i] = codes[e]; });
     kind.needsUpdate = true;
     const knocked = count[1] + count[2] + count[3];
-    strength.value = clamp(70 / Math.max(1, knocked), 0.07, 0.42);
-    hush.value = knocked ? 0.016 : 0.035;
+    strength.value = clamp(26 / Math.max(1, knocked), 0.018, 0.16);
+    hush.value = knocked ? 0.022 : 0.035;
     focus.value = selected == null ? 0 : 1;
     const colors = [GOLD, LOST, PART, BORROW].map(c => new THREE.Color(c));
     const partner = new Set();
@@ -328,12 +335,15 @@ export function createWorm3D(canvas, data, { onPick }) {
     cells.forEach((_, i) => {
       const code = CODE[effects[i]], main = i === selected, c = main ? new THREE.Color(WHITE) : colors[code];
       const dim = selected == null || main || partner.has(i) ? 1 : 0.3;
-      tint.setXYZW(i, c.r * dim, c.g * dim, c.b * dim, main ? 6.5 : code ? 4.6 : 2.9);
-      haloTint.setXYZW(i, c.r, c.g, c.b, (main ? 0.9 : code ? 0.6 : 0.16) * dim);
+      const quiet = code === 1 && !main ? 1 : 0, glow = quiet ? colors[0] : c;
+      off.setX(i, quiet); haloOff.setX(i, quiet);
+      tint.setXYZW(i, c.r * dim, c.g * dim, c.b * dim, main ? 6.5 : code ? 4.8 : 3.3);
+      haloTint.setXYZW(i, glow.r, glow.g, glow.b, (main ? 0.9 : code > 1 ? 0.4 : 0.3) * dim);
     });
-    tint.needsUpdate = haloTint.needsUpdate = true;
-    const rest = new THREE.Color('#c96f5c');
-    strapId.forEach((m, i) => { const code = hit.get(nN + m), c = code ? colors[code] : rest; strapColor.setXYZ(i, c.r, c.g, c.b); });
+    tint.needsUpdate = haloTint.needsUpdate = off.needsUpdate = haloOff.needsUpdate = true;
+    // Muscles that lose a messenger only darken: pink is kept for nerve cells.
+    const rest = new THREE.Color('#9fa79b'), slack = new THREE.Color('#4a3350');
+    strapId.forEach((m, i) => { const code = hit.get(nN + m), c = code === 1 ? slack : rest; strapColor.setXYZ(i, c.r, c.g, c.b); });
     strapColor.needsUpdate = true;
   }
 

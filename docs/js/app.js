@@ -74,7 +74,7 @@ async function start() {
 
   const PLAIN_TRAITS = {
     'unc-25': 'GABA · shrinks',
-    'unc-47': 'GABA · no pump',
+    'unc-47': 'GABA · can’t send',
     'eat-4': 'glutamate · touch',
     'cha-1': 'ACh · slow/small',
     'unc-17': 'ACh · can kill',

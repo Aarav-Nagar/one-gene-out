@@ -77,18 +77,18 @@ canvas { display: block; width: 100%; }
 /* The worm's dish. */
 .stage { position: relative; border-radius: 22px; overflow: hidden; background: #0a3d47; box-shadow: 0 6px 0 #04252b, 0 18px 40px rgb(6 50 58 / .28); }
 #whole { height: clamp(390px, 33vw, 480px); cursor: grab; touch-action: pan-y; }
-.flat .stage { background: #fffdf8; box-shadow: inset 0 0 0 2px var(--rule), var(--lift); padding-block: 50px 66px; }
+.flat .stage { background: #fffdf8; box-shadow: inset 0 0 0 2px var(--rule), var(--lift); }
 .flat .stage .solid, .flat #wholeFig .solid, .flat .chips { display: none; }
 .chips { list-style: none; position: absolute; left: 14px; top: 14px; right: 14px; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; }
 .chips li { display: flex; align-items: center; gap: 7px; padding: 4px 12px 4px 9px; border-radius: 99px; background: rgb(3 28 34 / .78); color: #fff; font-size: 0.9rem; font-weight: 700; }
 .chips li::before { content: ""; width: 11px; height: 11px; border-radius: 50%; background: var(--c); }
 .gold { --c: #ffc65c; } .lost { --c: #ff2f8e; } .part { --c: #ff9436; } .borrow { --c: #5cc8f2; }
-.tools { position: absolute; left: 14px; right: 14px; bottom: 16px; display: flex; justify-content: space-between; gap: 8px; pointer-events: none; }
+.tools { margin-top: 10px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
 .tools .solid { display: flex; gap: 7px; }
-.tools button { pointer-events: auto; background: #fff; color: var(--ink); box-shadow: 0 4px 0 #a9bfc0; padding-inline: 14px; }
+.tools button { background: var(--plate); color: var(--ink); box-shadow: inset 0 0 0 2px var(--rule), 0 4px 0 #d3c7ae; padding-inline: 14px; }
 .tools button:hover { background: #fff6e2; }
-.tools button[aria-pressed=true] { background: var(--sun); box-shadow: 0 4px 0 #b87408; }
-.tools button:active { box-shadow: 0 0 0 #a9bfc0; }
+.tools button[aria-pressed=true] { background: var(--sun); box-shadow: inset 0 0 0 2px #d48912, 0 4px 0 #b87408; }
+.tools button:active { box-shadow: inset 0 0 0 2px var(--rule), 0 0 0 #d3c7ae; }
 .tag3d { position: absolute; left: 0; top: 0; padding: 2px 9px; border-radius: 8px; background: #fff; color: var(--ink); font-weight: 700; font-size: 0.9rem; pointer-events: none; }
 
 .key { list-style: none; margin: 4px 0 6px; padding: 12px 14px; background: var(--plate); border-radius: 14px; box-shadow: inset 0 0 0 2px var(--rule); display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.9rem; }
