@@ -13,18 +13,29 @@ body{background:#efece0;color:#2c294e}main{border-top:5px solid #4e428a}select{m
 td,th{text-align:right;padding:.55rem .2rem;border-bottom:1px solid #b6afc0}th:first-child{text-align:left}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 #verdict{font:1.25rem/1.4 Georgia,serif;color:#514290}button{background:#46367f;color:white}
 
+section{margin:1.6em 0;border-block:1px solid #b6afc0;padding-bottom:1em}
+h2{font:1.55rem Georgia,serif}summary{cursor:pointer;color:#46367f}
+#targets{font: .95rem/1.65 monospace;overflow-wrap:anywhere}
+#trace{border-left:3px solid #625399;padding-left:1em}
+@media(max-width:460px){main{margin:0 auto}td,th{font-size:.88rem}button{padding:.55em}}
+#overlap{display:flex;gap:0;height:18px;margin-top:1em;background:#dad6ca}
+#overlap i{background:#4b4180}#overlap i:first-child{background:#196964}#overlap i:last-child{background:#a74014}
+#contrast{display:inline-block;margin:1em 0;text-underline-offset:4px}
 </style><main><small>ONE GENE OUT / MODEL CHECK</small>
 <h1>Can the map tell two mutants apart?</h1>
-<p>Choose two genes. Predict whether their quiet connections will be identical. Then compare every chemical link in the worm’s wiring table.</p>
+<p>Two genes can do different jobs and still silence the same links in the model. Predict whether the two sets match, then inspect a sender in the worm’s wiring table.</p>
 <label>Specimen A<br><select id="a"></select></label><label>Specimen B<br><select id="b"></select></label>
 <p><button disabled>Same set</button> <button disabled>Different sets</button></p>
-<div id="result" role="status"></div>
-<p>Only a sender losing all its listed messengers counts as quiet. Neurons that only take up the messenger are excluded. Partial losses and electrical links stay out of this comparison. A model match says nothing on its own about behavior. See the original map for observed traits and sources.</p>
+<div id="result"></div>
+<p>Only a sender losing all its listed messengers counts as quiet. Neurons that only take up the messenger are excluded. A partial loss leaves another listed messenger. Partial losses and electrical links stay out of the quiet count. A model match says nothing on its own about behavior. Each directed connection counts once regardless of its synapse count.</p>
 <footer>Built with AI assistance. <a href="./">Open One Gene Out</a></footer></main>
 <script type="module">
 
 import {knockout,joinNames} from './js/model.js';
-const [worm,{genes}]=await Promise.all(['worm','genes'].map(async n=>(await fetch('data/'+n+'.json')).json()));
+const [worm,{genes,refs}]=await Promise.all(['worm','genes'].map(async n=>(await fetch('data/'+n+'.json')).json())).catch(error=>{
+ document.getElementById('result').textContent='The wiring table could not load. Check your connection and reload this page.';
+ throw error;
+});
 const $=id=>document.getElementById(id);
 const buttons=document.querySelectorAll('button');
 for(const id of ['a','b']){
@@ -44,10 +55,48 @@ buttons.forEach((button,guess)=>button.onclick=()=>{
  const shared=worm.chem.filter(([i])=>a.effects[i]==='lost'&&b.effects[i]==='lost').length;
  const diff=a.chem.lost+b.chem.lost-2*shared;
  const row=(label,x,y)=>'<tr><th scope="row">'+label+'</th><td>'+x+'</td><td>'+y+'</td></tr>';
- $('result').innerHTML='<p id="verdict">'+(guess===Number(diff>0)?'Correct. ':'Check your prediction. ')+shared+' quiet links in common, '+diff+' differing out of '+worm.chem.length+'.</p><table><tr><th>Model</th><th>'+pair[0].id+'</th><th>'+pair[1].id+'</th></tr>'+row('Quiet links',a.chem.lost,b.chem.lost)+row('Partial losses',a.chem.partial,b.chem.partial)+row('Only here',a.chem.lost-shared,b.chem.lost-shared)+row('To muscle',a.toMuscle.lost,b.toMuscle.lost)+'</table><p>'+pair.map(g=>g.id+' helps '+(g.action==='load'?'load into vesicles':'make')+' the following messenger(s): '+joinNames(g.removes)).join('. ')+'. '+(diff?'Try unc-25 against unc-47 as a control.':a.chem.partial!==b.chem.partial?'Same quiet set, different partial losses.':'Matching quiet sets do not establish matching biology.')+'</p>';
+ $('result').innerHTML='<p id="verdict" role="status">'+(guess===Number(diff>0)?'Correct. ':'Check your prediction. ')+shared+' quiet links in common, '+diff+' differing out of '+worm.chem.length+'.</p><table><tr><th>Model</th><th>'+pair[0].id+'</th><th>'+pair[1].id+'</th></tr>'+row('Quiet links',a.chem.lost,b.chem.lost)+row('Partial losses',a.chem.partial,b.chem.partial)+row('Quiet only here',a.chem.lost-shared,b.chem.lost-shared)+row('Quiet to muscle',a.toMuscle.lost,b.toMuscle.lost)+'</table><p>'+pair.map(g=>g.id+' helps '+(g.action==='load'?'load into vesicles':'make')+' the following messenger(s): '+joinNames(g.removes)).join('. ')+'. '+(diff?'Try unc-25 against unc-47 as a control.':a.chem.partial!==b.chem.partial?'Same quiet set, different partial losses.':'Matching quiet sets do not establish matching biology.')+'</p>';
+ const uniqueA=a.chem.lost-shared, uniqueB=b.chem.lost-shared;
+ const chart=document.createElement('div');
+ chart.innerHTML='<div id="overlap" aria-hidden="true">'+[uniqueA,shared,uniqueB].map(n=>'<i style="flex:'+n+'"></i>').join('')+'</div><p>'+(shared+diff?pair[0].id+' only · '+uniqueA+' / Shared · '+shared+' / '+pair[1].id+' only · '+uniqueB:'Neither set has quiet links. Check partial losses below.')+'</p>';
+ const contrast=document.createElement('button');
+ contrast.id='contrast';
+ contrast.textContent=diff?'Try a matching pair':'Try a contrasting pair';
+ contrast.onclick=()=>{ $('a').value='0'; $('b').value=diff?'1':'2';reset();$('a').focus(); };
+ chart.append(contrast);
+ $('verdict').after(chart);
+ const affected=new Map();
+ for (const [i,j] of worm.chem){
+   if (![a.effects[i],b.effects[i]].some(x=>x==='lost'||x==='partial')) continue;
+   if(!affected.has(i))affected.set(i,[]);
+   affected.get(i).push(j);
+ }
+ const names=[...worm.neurons.map(n=>n.name),...worm.muscles,...worm.others];
+ const labels={lost:'quiet',partial:'partial loss',none:'unaffected',borrows:'uptake only'};
+ const panel=document.createElement('section');
+ panel.innerHTML='<h2>Trace a connection</h2><label>Sender and outgoing link count<br><select id="sender"></select></label><p id="trace" aria-live="polite"></p><details><summary>Show all targets for this sender</summary><p id="targets"></p></details>';
+ $('result').append(panel);
+ const senders=[...affected.keys()].sort((i,j)=>Number(a.effects[i]===b.effects[i])-Number(a.effects[j]===b.effects[j])||affected.get(j).length-affected.get(i).length);
+ for(const i of senders)$('sender').add(new Option(names[i]+' · '+affected.get(i).length,i));
+ function trace(){
+   const i=Number($('sender').value),targets=affected.get(i).map(j=>names[j]);
+   const messengers=worm.neurons[i].nt.map(m=>joinNames([m.t])+(m.role==='makes'?'':' (uptake)')).join(', ');
+   $('trace').textContent=names[i]+' → '+targets[0]+'. Listed for '+names[i]+': '+messengers+'. '+pair.map((g,k)=>g.id+' → '+labels[[a,b][k].effects[i]]).join(' · ')+'. All '+targets.length+' outgoing links inherit the sender’s classification.';
+   $('targets').textContent=targets.join(', ');
+ }
+ $('sender').onchange=trace;
+ if(senders.length)trace();else panel.hidden=true;
+ const heading=document.createElement('h2');
+ heading.textContent='Observed in worms';
+ $('result').append(heading);
  for(const gene of pair){
    const note=document.createElement('p');
-   note.textContent=gene.id+' · '+gene.real[0].text;
+   note.textContent=(gene.real[0].text.startsWith(gene.id)?'':gene.id+' · ')+gene.real[0].text;
+   for(const key of gene.real[0].refs){
+     const ref=refs[key],link=document.createElement('a');
+     link.href=ref.url;link.textContent=ref.short;link.title=ref.title+' · '+ref.where;
+     note.append(' ',link,ref.where.includes('abstract')?' (abstract)':'');
+   }
    $('result').append(note);
  }
 });

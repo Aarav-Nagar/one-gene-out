@@ -1,6 +1,6 @@
 # One Gene Out
 
-**[Interactive test](https://aarav-nagar.github.io/one-gene-out/twins.html)** · Predict which two mutants share the same quiet links, then compare partial losses and observed traits. Added December 28 with OpenAI Codex.
+**[Interactive test](https://aarav-nagar.github.io/one-gene-out/twins.html)** · Predict whether two genes silence the same links. Trace an individual sender to every target and compare the model with published observations. Added December 28 with OpenAI Codex.
 
 **Switch off one gene in a model of a tiny worm and see which nerve connections lose their chemical messenger.**
 
