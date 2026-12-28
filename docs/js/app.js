@@ -38,7 +38,7 @@ async function start() {
   const byName = new Map(data.neurons.map((n, i) => [n.name.toUpperCase(), i]));
   const order = data.neurons.map((n, i) => i).sort((a, b) => data.neurons[a].pos[0] - data.neurons[b].pos[0] || a - b);
 
-  const state = { gene: null, effects: [], k: null, selected: null, showGaps: false, progress: 1 };
+  const state = { gene: null, effects: [], k: null, selected: null, showGaps: false, progress: 1, clock: 0 };
   const maps = [
     createMap($('head'), data, { kind: 'head', onPick: select }),
     createMap($('whole'), data, { kind: 'whole', onPick: select }),
@@ -93,16 +93,17 @@ async function start() {
     picker.append(el('label', { class: gene ? '' : 'plain' }, input, el('span', {}, el('b', {}, gene ? gene.id : 'none'), el('small', {}, messenger))));
   }
 
-  let frame = 0;
+  let frame = 0, pulseBegan = 0;
   function animate() {
     cancelAnimationFrame(frame);
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { state.progress = 1; redraw(); return; }
-    const began = performance.now();
+    pulseBegan = performance.now();
     const step = now => {
-      const t = Math.min(1, Math.max(0, (now - began) / 2600));
+      const t = state.selected != null ? 1 : Math.min(1, Math.max(0, (now - pulseBegan) / 2600));
       state.progress = t;
+      state.clock = now * 0.001;
       redraw();
-      if (t < 1) frame = requestAnimationFrame(step);
+      frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);
   }

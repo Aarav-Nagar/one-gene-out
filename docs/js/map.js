@@ -165,24 +165,45 @@ export function createMap(canvas, data, { kind, onPick }) {
   }
 
   function drawBody(ctx) {
+    // Rich 3D cylindrical worm body with oblique lighting, specular spine sheen, and subsurface edge depth.
     ctx.save();
-    ctx.shadowColor = 'rgba(20,36,43,.30)'; ctx.shadowBlur = 14; ctx.shadowOffsetX = 5; ctx.shadowOffsetY = 7;
-    ctx.fillStyle = '#ede3cc'; ctx.fill(outline);
+    ctx.shadowColor = 'rgba(21,37,43,.34)'; ctx.shadowBlur = whole ? 12 : 20; ctx.shadowOffsetX = 4; ctx.shadowOffsetY = whole ? 6 : 10;
+    const grad = vertical
+      ? ctx.createLinearGradient(w * 0.2, 0, w * 0.85, 0)
+      : ctx.createLinearGradient(0, h * 0.12, 0, h * 0.88);
+    grad.addColorStop(0, '#fff9eb');
+    grad.addColorStop(0.28, '#f0e5cb');
+    grad.addColorStop(0.68, '#dccca9');
+    grad.addColorStop(1, '#bfb08d');
+    ctx.fillStyle = grad;
+    ctx.fill(outline);
     ctx.restore();
 
     ctx.save();
     ctx.clip(outline);
-    // Relief as in a DIC micrograph: a soft dark lower rim and a bright upper one.
+    // Volumetric cylinder highlight & inner cuticle depth shadow.
     const rim = (dx, dy, color, width, blur) => {
       ctx.save(); ctx.translate(dx, dy);
       ctx.shadowColor = color; ctx.shadowBlur = blur; ctx.strokeStyle = color; ctx.lineWidth = width;
       ctx.stroke(outline); ctx.restore();
     };
-    const k = whole ? 0.5 : 1;
-    rim(-4 * k, -5 * k, 'rgba(46,78,84,.20)', 9 * k, 12 * k);
-    rim(3 * k, 4 * k, 'rgba(255,250,238,.92)', 6 * k, 8 * k);
+    const k = whole ? 0.55 : 1.15;
+    rim(-5 * k, -6 * k, 'rgba(34,58,64,.30)', 11 * k, 14 * k);
+    rim(3.5 * k, 4.5 * k, 'rgba(255,252,240,.96)', 7 * k, 9 * k);
 
-    // Pharynx: the feeding pump, with its two bulbs.
+    // Subtle longitudinal ridge sheen along the midline for 3D roundness.
+    ctx.beginPath();
+    for (let s = 0; s <= 120; s++) {
+      const u = NOSE + (TAIL - NOSE) * (s / 120);
+      const [px, py] = toScreen(u, radius(u) * 0.32);
+      if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = 'rgba(255,253,245,.55)';
+    ctx.lineWidth = whole ? 3.5 : 8;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+
+    // Pharynx: 3D sculpted muscular feeding pump with two warm brass-toned bulbs and inner lumen line.
     const shape = [[-360, 2], [-340, 6], [-318, 7], [-300, 13], [-286, 11], [-276, 5.5], [-266, 5], [-252, 13], [-240, 12], [-231, 4]];
     const half = smooth(shape);
     ctx.beginPath();
@@ -193,18 +214,32 @@ export function createMap(canvas, data, { kind, onPick }) {
       }
     }
     ctx.closePath();
-    ctx.fillStyle = 'rgba(72,104,108,.13)'; ctx.fill();
-    ctx.strokeStyle = 'rgba(46,78,84,.28)'; ctx.lineWidth = 1; ctx.stroke();
+    const phxGrad = vertical
+      ? ctx.createLinearGradient(w * 0.3, 0, w * 0.7, 0)
+      : ctx.createLinearGradient(0, h * 0.3, 0, h * 0.7);
+    phxGrad.addColorStop(0, 'rgba(210,164,92,.28)');
+    phxGrad.addColorStop(0.5, 'rgba(244,218,162,.34)');
+    phxGrad.addColorStop(1, 'rgba(130,98,52,.28)');
+    ctx.fillStyle = phxGrad; ctx.fill();
+    ctx.strokeStyle = 'rgba(72,58,38,.45)'; ctx.lineWidth = 1.4; ctx.stroke();
 
-    // Gut: a faint granular tube from the pharynx to near the tail.
-    ctx.fillStyle = 'rgba(96,112,96,.17)';
-    for (let i = 0; i < (whole ? 420 : 0); i++) {
+    // Central pharyngeal lumen channel.
+    ctx.beginPath();
+    ctx.moveTo(...toScreen(-356, 0));
+    ctx.lineTo(...toScreen(-233, 0));
+    ctx.strokeStyle = 'rgba(128,88,40,.35)';
+    ctx.lineWidth = whole ? 1 : 2.2;
+    ctx.stroke();
+
+    // Gut: textured granular interior shading behind the nerve ring.
+    for (let i = 0; i < (whole ? 420 : 120); i++) {
       const u = -226 + (i * 0.6180339887 % 1) * 590;
-      const v = ((i * 0.7548776662) % 1 - 0.5) * radius(u) * 0.95 - radius(u) * 0.08;
-      ctx.beginPath(); ctx.arc(...toScreen(u, v), 0.9 * (1 + (i % 3) * 0.3), 0, 7); ctx.fill();
+      const v = ((i * 0.7548776662) % 1 - 0.5) * radius(u) * 0.92 - radius(u) * 0.08;
+      ctx.fillStyle = i % 3 ? 'rgba(116,102,76,.16)' : 'rgba(255,248,230,.28)';
+      ctx.beginPath(); ctx.arc(...toScreen(u, v), (whole ? 0.9 : 1.5) * (1 + (i % 3) * 0.35), 0, 7); ctx.fill();
     }
     ctx.restore();
-    ctx.strokeStyle = 'rgba(46,78,84,.55)'; ctx.lineWidth = 1.1; ctx.stroke(outline);
+    ctx.strokeStyle = '#253940'; ctx.lineWidth = whole ? 1.5 : 2; ctx.stroke(outline);
   }
 
   function strokePaths(ctx, ids, color, alpha, width, dash = []) {
@@ -228,24 +263,48 @@ export function createMap(canvas, data, { kind, onPick }) {
     return [x1 + (x2 - x1) * t, y1 + (y2 - y1) * t, (x2 - x1) / d, (y2 - y1) / d];
   }
 
-  // Signals set off along the doomed connections, slow, and stop part way: a bar is left.
-  function signals(ctx, ids, color, progress) {
-    const count = whole ? 70 : (w < 500 ? 70 : 130);
+  // Signals glide along active nerves and burst with Strike-style ripples where synapses are silenced.
+  function signals(ctx, ids, color, progress, clock, activeIds) {
+    const count = whole ? 72 : (w < 500 ? 74 : 138);
     const step = Math.max(1, ids.length / count);
     const travel = ease(clamp(progress / 0.62, 0, 1));
     const stopped = clamp((progress - 0.55) / 0.15, 0, 1);
     for (let n = 0; n < ids.length; n += step) {
       const i = ids[Math.floor(n)];
       const stop = 0.28 + (i * 0.6180339887 % 1) * 0.5;
-      const [x, y, dx, dy] = along(paths[i], stop * travel);
-      if (stopped < 1) {
-        ctx.globalAlpha = 1 - stopped; ctx.fillStyle = INK;
-        ctx.beginPath(); ctx.arc(x, y, whole ? 1.8 : 3.2, 0, 7); ctx.fill();
+      const phase = ((clock * 0.55 + (i * 0.381966 % 1)) % 1);
+      const pos = stopped < 1 ? stop * travel : stop * Math.min(1, phase * 1.45);
+      const [x, y, dx, dy] = along(paths[i], pos);
+      const [bx, by, bdx, bdy] = along(paths[i], stop);
+      if (stopped < 1 || phase < 0.72) {
+        const a = stopped < 1 ? 1 - stopped : Math.sin(clamp(phase / 0.72, 0, 1) * Math.PI) * 0.92;
+        ctx.globalAlpha = a;
+        ctx.fillStyle = stopped < 1 ? INK : '#ffd975';
+        ctx.beginPath(); ctx.arc(x, y, whole ? 2.1 : 3.5, 0, 7); ctx.fill();
+        ctx.strokeStyle = color; ctx.lineWidth = 1.2; ctx.stroke();
       }
       if (stopped > 0) {
-        const len = whole ? 2.2 : 4.2;
-        ctx.globalAlpha = stopped * 0.9; ctx.strokeStyle = color; ctx.lineWidth = whole ? 1.1 : 1.8;
-        ctx.beginPath(); ctx.moveTo(x - dy * len, y + dx * len); ctx.lineTo(x + dy * len, y - dx * len); ctx.stroke();
+        const len = whole ? 2.4 : 4.6;
+        ctx.globalAlpha = stopped * 0.92; ctx.strokeStyle = color; ctx.lineWidth = whole ? 1.2 : 2;
+        ctx.beginPath(); ctx.moveTo(bx - bdy * len, by + bdx * len); ctx.lineTo(bx + bdy * len, by - bdx * len); ctx.stroke();
+        if (phase > 0.65 && !whole) {
+          const rp = (phase - 0.65) / 0.35;
+          ctx.globalAlpha = (1 - rp) * 0.65;
+          ctx.strokeStyle = color; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.arc(bx, by, 3 + rp * 11, 0, 7); ctx.stroke();
+        }
+      }
+    }
+    // Live glowing neural impulses flowing continuously along intact pathways.
+    if (activeIds?.length && !whole) {
+      const aStep = Math.max(1, activeIds.length / 44);
+      for (let n = 0; n < activeIds.length; n += aStep) {
+        const i = activeIds[Math.floor(n)];
+        const f = (clock * 0.38 + (i * 0.754877 % 1)) % 1;
+        const [x, y] = along(paths[i], f);
+        ctx.globalAlpha = Math.sin(f * Math.PI) * 0.62;
+        ctx.fillStyle = '#e0a43b';
+        ctx.beginPath(); ctx.arc(x, y, 2.2, 0, 7); ctx.fill();
       }
     }
     ctx.globalAlpha = 1;
@@ -265,11 +324,11 @@ export function createMap(canvas, data, { kind, onPick }) {
     return c;
   }
 
-  /** state: {effects, selected, showGaps, progress (0..1 while connections go quiet)} */
+  /** state: {effects, selected, showGaps, progress (0..1 while connections go quiet), clock} */
   function draw(state) {
     const ctx = canvas.getContext('2d');
     if (!w || !state.effects.length) return;
-    const { effects, selected, showGaps, progress = 1 } = state;
+    const { effects, selected, showGaps, progress = 1, clock = 0 } = state;
     ctx.clearRect(0, 0, w, h);
     if (!bodyLayer) bodyLayer = makeLayer(drawBody);
     ctx.drawImage(bodyLayer, 0, 0, w, h);
@@ -315,22 +374,32 @@ export function createMap(canvas, data, { kind, onPick }) {
         (whole ? 0.55 : 1) * width, dash);
     }
     const main = groups.lost.length ? ['lost', LOST] : ['partial', PART];
-    if (selected == null && groups[main[0]].length) signals(ctx, groups[main[0]], main[1], progress);
+    if (selected == null && (groups[main[0]].length || groups.quiet.length)) {
+      signals(ctx, groups[main[0]], main[1], progress, clock, groups.quiet);
+    }
     if (showGaps) {
       if (!gapsLayer) gapsLayer = makeLayer(gctx => { gctx.save(); gctx.clip(outline); gaps(gctx); gctx.restore(); });
       ctx.drawImage(gapsLayer, 0, 0, w, h);
     }
     ctx.restore();
 
-    // Muscles: small bars along the back and belly.
-    const len = whole ? Math.max(4, 9 * scales[0]) : 17, thick = whole ? 2.4 : 5.5;
+    // Sculpted 3D muscle spindles along back and belly.
+    const len = whole ? Math.max(4, 9 * scales[0]) : 17, thick = whole ? 2.6 : 6;
     const colors = { lost: LOST, partial: PART, borrows: BORROW };
     for (let i = nN; i < nodes; i++) {
       if (!inRange(i)) continue;
       const [x, y] = xy[i], hit = turned > 0.5 && hitMuscle.get(i);
-      ctx.fillStyle = hit ? colors[hit] : '#8ea19f';
-      if (vertical) ctx.fillRect(x - thick / 2, y - len / 2, thick, len);
-      else ctx.fillRect(x - len / 2, y - thick / 2, len, thick);
+      const rw = vertical ? thick : len, rh = vertical ? len : thick;
+      ctx.fillStyle = hit ? colors[hit] : '#768981';
+      ctx.strokeStyle = INK; ctx.lineWidth = whole ? 0.6 : 1;
+      ctx.beginPath();
+      ctx.roundRect(x - rw / 2, y - rh / 2, rw, rh, 2);
+      ctx.fill();
+      if (!whole) {
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(255,250,235,.4)';
+        ctx.fillRect(x - rw / 2 + 1.5, y - rh / 2 + 1, rw - 3, 1.5);
+      }
     }
 
     let partners = null;
@@ -357,6 +426,11 @@ export function createMap(canvas, data, { kind, onPick }) {
       ctx.font = '700 12px Atkinson, sans-serif'; ctx.fillStyle = '#3b4c53'; ctx.textBaseline = 'alphabetic';
       if (vertical) { ctx.fillText('belly', 8, h - 8); ctx.fillText('back', w - 38, h - 8); ctx.fillText('nose ↑', 8, 16); }
       else { ctx.fillText('back', w - 38, 16); ctx.fillText('belly', w - 38, h - 8); ctx.fillText('← nose', 8, 16); }
+      // Brass optical specimen corner ticks & 50 µm calibration bar.
+      ctx.strokeStyle = 'rgba(181,132,56,.65)'; ctx.lineWidth = 1.6;
+      for (const [cx, cy, sx, sy] of [[8, 22, 1, 1], [w - 8, 22, -1, 1], [8, h - 18, 1, -1], [w - 8, h - 18, -1, -1]]) {
+        ctx.beginPath(); ctx.moveTo(cx + sx * 10, cy); ctx.lineTo(cx, cy); ctx.lineTo(cx, cy + sy * 10); ctx.stroke();
+      }
       labels(ctx, effects, selected, partners);
     } else {
       // The part shown enlarged.
@@ -381,18 +455,33 @@ export function createMap(canvas, data, { kind, onPick }) {
   function neuron(ctx, [x, y], effect, r, progress) {
     ctx.beginPath();
     if (effect === 'none') {
-      ctx.arc(x, y, r * 0.82, 0, 7); ctx.fillStyle = '#4d6269'; ctx.fill();
+      ctx.arc(x, y, r * 0.85, 0, 7);
+      ctx.fillStyle = '#40565d'; ctx.fill();
+      if (!whole) {
+        ctx.beginPath();
+        ctx.arc(x - r * 0.25, y - r * 0.25, r * 0.28, 0, 7);
+        ctx.fillStyle = 'rgba(255,252,240,.55)'; ctx.fill();
+      }
       return;
     }
     const color = { lost: LOST, partial: PART, borrows: BORROW }[effect];
     const pulse = 1 + 0.7 * Math.max(0, Math.sin(Math.PI * clamp(progress / 0.45, 0, 1)));
-    const big = r * 1.45 * pulse;
-    ctx.arc(x, y, big, 0, 7); ctx.fillStyle = '#fff'; ctx.fill();
+    const big = r * 1.48 * pulse;
+    if (!whole) {
+      ctx.beginPath(); ctx.arc(x, y + 1.5, big + 0.8, 0, 7);
+      ctx.fillStyle = 'rgba(21,37,43,.28)'; ctx.fill();
+    }
+    ctx.beginPath();
+    ctx.arc(x, y, big, 0, 7); ctx.fillStyle = '#fff9ec'; ctx.fill();
     ctx.strokeStyle = color; ctx.lineWidth = whole ? 1.2 : 2.2;
     ctx.setLineDash(effect === 'borrows' ? [2.5, 2] : []); ctx.stroke(); ctx.setLineDash([]);
     ctx.beginPath();
-    if (effect === 'lost') { ctx.moveTo(x - big * 0.7, y + big * 0.7); ctx.lineTo(x + big * 0.7, y - big * 0.7); ctx.stroke(); }
+    if (effect === 'lost') { ctx.moveTo(x - big * 0.68, y + big * 0.68); ctx.lineTo(x + big * 0.68, y - big * 0.68); ctx.stroke(); }
     if (effect === 'partial') { ctx.arc(x, y, big, -Math.PI / 2, Math.PI / 2); ctx.fillStyle = color; ctx.fill(); }
+    if (!whole) {
+      ctx.beginPath(); ctx.arc(x - big * 0.35, y - big * 0.35, Math.max(1.2, big * 0.25), 0, 7);
+      ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fill();
+    }
   }
 
   function labels(ctx, effects, selected, partners) {

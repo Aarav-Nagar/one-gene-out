@@ -17,7 +17,8 @@ function worm(x, y, length, thick, waves, amp, swing = 0) {
   return `M${top.join('L')}L${bottom.join('L')}Z`;
 }
 
-const body = d => `<path d="${d}" fill="#dcd1b8" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/>`;
+const DEFS = `<defs><linearGradient id="worm3d" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff8e6"/><stop offset="35%" stop-color="#e4d8bd"/><stop offset="100%" stop-color="#b9aa87"/></linearGradient></defs>`;
+const body = d => `<path d="${d}" fill="url(#worm3d)" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>`;
 const ghost = d => `<path d="${d}" fill="none" stroke="${MARK}" stroke-width="1.2" stroke-dasharray="3 2.5"/>`;
 const text = (x, y, words, extra = '') => `<text x="${x}" y="${y}" font-size="12" fill="${INK}" ${extra}>${words}</text>`;
 const arrow = (d, color = INK) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -51,6 +52,6 @@ export function drawing(gene) {
   if (!d) return null;
   const figure = document.createElement('figure');
   figure.className = 'drawing';
-  figure.innerHTML = `<svg viewBox="0 0 332 100" role="img" aria-label="${d.label}">${d.svg}</svg><figcaption>${d.caption}</figcaption>`;
+  figure.innerHTML = `<svg viewBox="0 0 332 100" role="img" aria-label="${d.label}">${DEFS}${d.svg}</svg><figcaption>${d.caption}</figcaption>`;
   return figure;
 }
