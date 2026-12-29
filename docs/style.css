@@ -1,4 +1,4 @@
-/* Warm paper, chunky buttons that press in, one clear color per meaning. */
+/* A dark bench with one lit dish on it, then a paper notebook underneath. */
 @font-face { font-family: Host; src: url(fonts/host-grotesk.woff2) format('woff2'); font-weight: 300 800; font-display: swap; }
 @font-face { font-family: Atkinson; src: url(fonts/atkinson-400-normal.woff2) format('woff2'); font-weight: 400; font-display: swap; }
 @font-face { font-family: Atkinson; src: url(fonts/atkinson-400-italic.woff2) format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
@@ -6,8 +6,8 @@
 @font-face { font-family: Atkinson; src: url(fonts/atkinson-700-italic.woff2) format('woff2'); font-weight: 700; font-style: italic; font-display: swap; }
 
 :root {
-  --field: #fbf8f2; --plate: #ffffff; --cream: #f5efe3;
-  --ink: #1b2a31; --soft: #4b5c62; --rule: #e3dac8;
+  --field: #f1e6cd; --plate: #fbf4e2; --cream: #e9dcbd; --night: #06161b;
+  --ink: #1b2a31; --soft: #4b5c62; --rule: #cdbb93;
   --deep: #0b4a55; --deeper: #06323a; --sun: #ffb02e;
   --lost: #c4105f; --lost-edge: #8a0741; --part: #915200; --borrow: #115872;
   --lift: 0 1px 2px rgb(27 42 49 / .06), 0 10px 28px rgb(27 42 49 / .08);
@@ -22,18 +22,16 @@ a { color: var(--borrow); text-underline-offset: 0.15em; overflow-wrap: anywhere
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 8px; top: 8px; z-index: 5; background: var(--plate); padding: 8px 12px; }
 
-header.top, main, footer { max-width: 1440px; margin: 0 auto; padding-inline: clamp(12px, 2.4vw, 32px); }
-header.top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 20px; padding-top: 14px; }
+footer, .bench, .analysis, #all, .how, .options, #wholeFig figcaption, #wholeFig .tools { max-width: 1440px; margin-inline: auto; padding-inline: clamp(14px, 3vw, 44px); }
 h1, h2, h3, .result, .says { font-family: Host, Atkinson, sans-serif; }
 h1 { margin: 0; font-size: clamp(1.75rem, 2.8vw, 2.3rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.035em; }
-header.top p, #intro { margin: 0; color: var(--soft); }
 h2 { font-size: clamp(1.4rem, 2.4vw, 1.9rem); font-weight: 800; letter-spacing: -0.025em; line-height: 1.15; margin: 48px 0 10px; text-wrap: balance; }
 h3 { font-size: 1.05rem; font-weight: 700; margin: 20px 0 4px; }
 dfn { font-style: normal; font-weight: 700; }
 .small { font-size: 0.9rem; color: var(--soft); }
 
 /* Every button is a solid key with a darker lower edge, and sinks when pressed. */
-button, .genes label > span { transition: transform 90ms, box-shadow 90ms; }
+button { transition: transform 90ms, box-shadow 90ms; }
 button {
   font: 700 1rem/1.2 Host, Atkinson, sans-serif; min-height: 44px; padding: 8px 16px; cursor: pointer;
   border: 0; border-radius: 12px; color: #fff; background: var(--deep); box-shadow: 0 4px 0 var(--deeper);
@@ -44,54 +42,77 @@ button.link { font: inherit; font-weight: 700; min-height: 0; background: none; 
 button.link:hover { background: none; color: var(--lost); }
 button.link:active { transform: none; }
 .allele-bar { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; margin: 10px 0 4px; font-size: 0.92rem; color: var(--soft); }
-.allele-bar > span { font-weight: 700; color: var(--ink); }
 .allele-bar label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
 
-.genes { border: 0; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
-.genes legend { padding: 0 0 6px; font-weight: 700; color: var(--soft); font-size: 0.95rem; }
-.genes label { position: relative; flex: 1 0 auto; }
-.genes input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; z-index: 1; }
-.genes label > span {
-  display: flex; flex-direction: column; justify-content: center; height: 100%; min-height: 50px;
-  padding: 6px 11px; border-radius: 13px; text-align: center; line-height: 1.2;
-  background: var(--plate); box-shadow: inset 0 0 0 2px var(--rule), 0 4px 0 #d3c7ae;
+/* The first screen. */
+.hero {
+  position: relative; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 43fr) minmax(0, 57fr); overflow: hidden;
+  height: 94vh; height: 94svh; min-height: 620px; max-height: 1050px; padding: clamp(18px, 3vw, 40px) clamp(14px, 3vw, 44px) 22px; color: #fff3dc;
+  background: radial-gradient(58% 74% at 70% 46%, #1d5358 0, #0f343b 36%, #081d23 68%, var(--night) 100%) var(--night);
 }
-.genes b { font: italic 700 1.06rem/1.2 Atkinson, sans-serif; }
-.genes .plain b { font-style: normal; }
-.genes small { font-size: 0.76rem; color: var(--soft); }
-.genes input:hover + span { background: #fff6e2; }
-.genes input:checked + span { background: var(--lost); color: #fff; transform: translateY(4px); box-shadow: 0 0 0 var(--lost-edge); }
-.genes input:checked + span small { color: #fff; }
-.genes .plain input:checked + span { background: var(--deep); }
-.genes input:focus-visible + span { outline: 3px solid var(--borrow); outline-offset: 3px; }
+.hero canvas { position: absolute; inset: 0; height: 100%; }
+.words { position: relative; pointer-events: none; }
+.hero h1 { margin: 0; font-size: clamp(3.4rem, 8.3vw, 8rem); font-weight: 800; line-height: .82; letter-spacing: -.045em; max-width: 5em; color: #ffe9c2; }
+#intro { margin: clamp(16px, 2.2vw, 28px) 0 0; max-width: 41ch; font-size: 1.1rem; line-height: 1.4; color: #b9d3d1; }
+.hero .result { margin-top: clamp(14px, 1.8vw, 24px); max-width: 25ch; font-size: clamp(1.3rem, 2.05vw, 1.95rem); }
+.hero .result b { color: #ff7db3; }
+.perch { min-height: 0; }
+.says { position: absolute; margin: 0; padding: 12px 16px; border-radius: 18px; background: #fffaf0; color: var(--ink); font-weight: 700; font-size: 1.2rem; line-height: 1.2; letter-spacing: -.015em; animation: arrive 220ms cubic-bezier(.3, 1.6, .5, 1); transform-origin: left center; pointer-events: none; }
+.says:empty { display: none; }
+.says::before { content: ""; position: absolute; left: -11px; top: 22px; border: 10px solid transparent; border-left: 0; border-right: 13px solid #fffaf0; }
+.cartoon { position: absolute; right: clamp(14px, 3vw, 44px); top: 14px; margin: 0; font-size: .82rem; color: #93b3b2; }
+@keyframes arrive { from { opacity: 0; transform: scale(.86); } }
 
-.headline { margin: 16px 0 12px; }
-.result { font-size: clamp(1.25rem, 2vw, 1.7rem); line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
-.result b { color: var(--lost); font-weight: 800; }
-.note { margin: 2px 0 4px; font-size: 0.95rem; color: var(--soft); max-width: 90ch; }
+/* The switchbox. stage.js draws a real switch where each of these labels sits. */
+.genes { position: relative; grid-column: 1 / -1; border: 0; margin: 0; padding: 20px 22px 18px; min-width: 0; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; }
+.genes legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.genes label { position: relative; display: flex; align-items: flex-end; height: clamp(150px, 19vh, 182px); }
+.genes input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; z-index: 1; }
+.genes label > span { flex: 1; min-width: 0; min-height: 48px; display: flex; flex-direction: column; justify-content: center; text-align: center; line-height: 1.1; color: #1d1208; }
+.genes b { font: italic 800 1.14rem/1.1 Host, Atkinson, sans-serif; letter-spacing: -.02em; }
+.genes .plain b { font-style: normal; }
+.genes small { font-size: .8rem; color: #54402a; }
+.genes input:checked + span, .genes input:checked + span small { color: #1d0410; }
+.genes input:focus-visible + span { outline: 3px solid #fff; outline-offset: 3px; border-radius: 6px; }
+.flat .genes { background: #7a3a17; border-radius: 16px; }
+.flat .genes label { height: auto; }
+.flat .genes label > span { background: #f6ead0; border-radius: 7px; box-shadow: 0 4px 0 #3b1808; }
+.flat .genes input:checked + span { background: #ff5a9d; }
+.flat .genes .plain input:checked + span { background: #ffb21f; }
+.flat .cartoon, .flat .says { display: none; }
+
+/* The wiring, full width, still on the dark bench. */
+.dark { background: var(--night); color: #e6efe9; padding: 26px 0 30px; }
+.dark a, .dark .more summary, .dark figcaption, .dark .note, .dark .allele-bar { color: #a9c6c4; }
+.options { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 28px; margin-bottom: 14px; }
+.options h2 { margin: 0; font-size: clamp(1.7rem, 3vw, 2.6rem); letter-spacing: -.035em; color: #ffe9c2; }
+.options .allele-bar { margin: 0; }
+.result { line-height: 1.16; font-weight: 700; letter-spacing: -0.025em; margin: 0; text-wrap: balance; }
+.note { margin: 2px 0 4px; font-size: 0.95rem; max-width: 90ch; }
 .more summary { display: inline-block; font-size: 0.92rem; color: var(--soft); text-decoration: underline dotted; text-underline-offset: 0.2em; }
-.bench { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); gap: 22px; align-items: start; }
+.bench { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 420px); gap: 22px 44px; align-items: start; padding-block: 34px 10px; }
 .view { margin: 0 0 10px; }
-.view h2 { margin: 26px 0 2px; }
+.view h2 { margin: 0 0 2px; }
 figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; font-size: 0.88rem; color: var(--soft); margin: 7px 2px; }
 canvas { display: block; width: 100%; }
-#head { height: clamp(340px, 38vw, 470px); border-radius: 18px; background: #fffdf8; box-shadow: inset 0 0 0 2px var(--rule), var(--lift); cursor: crosshair; touch-action: manipulation; }
+#head { height: clamp(340px, 38vw, 470px); border-radius: 6px; background: #fffdf8; box-shadow: inset 0 0 0 2px var(--rule); cursor: crosshair; touch-action: manipulation; }
 
 /* The worm's dish. */
-.stage { position: relative; border-radius: 22px; overflow: hidden; background: #0a3d47; box-shadow: 0 6px 0 #04252b, 0 18px 40px rgb(6 50 58 / .28); }
-#whole { height: clamp(390px, 33vw, 480px); cursor: grab; touch-action: pan-y; }
-.flat .stage { background: #fffdf8; box-shadow: inset 0 0 0 2px var(--rule), var(--lift); }
+.stage { position: relative; overflow: hidden; background: #0a3d47; }
+#whole { height: clamp(420px, 44vw, 660px); cursor: grab; touch-action: pan-y; }
+.flat .stage { background: #fffdf8; }
+.flat #whole { height: 260px; }
 .flat .stage .solid, .flat #wholeFig .solid, .flat .chips { display: none; }
-.chips { list-style: none; position: absolute; left: 14px; top: 14px; right: 14px; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; }
+.chips { list-style: none; position: absolute; left: clamp(14px, 3vw, 44px); top: 16px; right: 14px; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; }
 .chips li { display: flex; align-items: center; gap: 7px; padding: 4px 12px 4px 9px; border-radius: 99px; background: rgb(3 28 34 / .78); color: #fff; font-size: 0.9rem; font-weight: 700; }
 .chips li::before { content: ""; width: 11px; height: 11px; border-radius: 50%; background: var(--c); }
 .gold { --c: #ffc65c; } .lost { --c: #ff2f8e; } .part { --c: #ff9436; } .borrow { --c: #5cc8f2; }
 .tools { margin-top: 10px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
 .tools .solid { display: flex; gap: 7px; }
-.tools button { background: var(--plate); color: var(--ink); box-shadow: inset 0 0 0 2px var(--rule), 0 4px 0 #d3c7ae; padding-inline: 14px; }
+.tools button { background: var(--plate); color: var(--ink); box-shadow: inset 0 0 0 2px var(--rule), 0 4px 0 #b9a679; padding-inline: 14px; }
 .tools button:hover { background: #fff6e2; }
 .tools button[aria-pressed=true] { background: var(--sun); box-shadow: inset 0 0 0 2px #d48912, 0 4px 0 #b87408; }
-.tools button:active { box-shadow: inset 0 0 0 2px var(--rule), 0 0 0 #d3c7ae; }
+.tools button:active { box-shadow: inset 0 0 0 2px var(--rule), 0 0 0 #b9a679; }
 .tag3d { position: absolute; left: 0; top: 0; padding: 2px 9px; border-radius: 8px; background: #fff; color: var(--ink); font-weight: 700; font-size: 0.9rem; pointer-events: none; }
 
 .key { list-style: none; margin: 4px 0 6px; padding: 12px 14px; background: var(--plate); border-radius: 14px; box-shadow: inset 0 0 0 2px var(--rule); display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.9rem; }
@@ -115,8 +136,10 @@ canvas { display: block; width: 100%; }
 .side { min-width: 0; display: grid; gap: 14px; }
 #real, #gene, #finder { min-width: 0; }
 #gene:empty { display: none; }
-#real, #gene { background: var(--plate); border-radius: 22px; padding: 14px 18px; box-shadow: inset 0 0 0 2px var(--rule), var(--lift); }
-.side h2, #real h2 { margin: 0; font-size: 1.3rem; }
+#real { padding: 0; }
+#real h2 { font-size: clamp(1.5rem, 2.2vw, 1.9rem); line-height: 1.1; }
+#gene { padding-top: 12px; border-top: 2px solid var(--ink); }
+.side h2 { margin: 0; font-size: 1.3rem; }
 .side h3 { margin: 14px 0 4px; }
 .side h3:first-child { margin-top: 0; }
 .side p { margin: 6px 0; }
@@ -130,14 +153,6 @@ canvas { display: block; width: 100%; }
 .drawing svg { width: 100%; height: auto; display: block; }
 .drawing figcaption { display: block; margin: 4px 0 0; font-size: 0.82rem; }
 
-/* Elle and what she says. */
-.elle { display: grid; grid-template-columns: 46% minmax(0, 1fr); align-items: center; gap: 0; padding: 0 12px 0 0; background: #c9ece3; overflow: hidden; }
-.elle canvas { height: 244px; }
-.says { position: relative; margin: 0 !important; padding: 11px 14px; border-radius: 16px; background: #fff; font-weight: 700; font-size: 1.08rem; line-height: 1.22; letter-spacing: -0.01em; animation: arrive 220ms cubic-bezier(.3, 1.6, .5, 1); transform-origin: left center; }
-.says::before { content: ""; position: absolute; left: -9px; top: 50%; margin-top: -9px; border: 9px solid transparent; border-left: 0; border-right-color: #fff; }
-.elle figcaption { margin: 8px 2px 0; font-size: 0.78rem; line-height: 1.3; color: #2c5650; }
-@keyframes arrive { from { opacity: 0; transform: scale(.86); } }
-
 .find label { font-weight: 700; display: block; margin-bottom: 4px; }
 .find span { display: flex; gap: 8px; }
 input[list] { flex: 1; min-width: 0; min-height: 44px; font: inherit; padding: 7px 14px; border: 2px solid var(--rule); border-radius: 12px; background: var(--plate); color: var(--ink); }
@@ -147,7 +162,8 @@ input[list] { flex: 1; min-width: 0; min-height: 44px; font: inherit; padding: 7
 .tally dt { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
 .tally dd { margin: 0; }
 
-.analysis, #all, .how { background: var(--plate); border-radius: 22px; padding: 24px 28px 26px; margin-top: 26px; box-shadow: inset 0 0 0 2px var(--rule), var(--lift); }
+.analysis, #all, .how { padding-block: 26px 10px; }
+.analysis::before, #all::before, .how::before { content: ""; display: block; height: 2px; margin-bottom: 26px; background: var(--ink); }
 .analysis h2, #all h2, .how h2 { margin-top: 0; }
 .analysis > p, .how p, .how ul { max-width: 78ch; }
 .verdict { font-size: 1.15rem; font-weight: 700; padding: 12px 16px; background: #fff1d3; border-radius: 14px; }
@@ -175,23 +191,26 @@ footer { padding-block: 32px 32px; color: var(--soft); font-size: 0.9rem; }
 
 @media (max-width: 1000px) {
   .bench { grid-template-columns: minmax(0, 1fr); }
-  #wholeFig + #real { margin-bottom: 14px; }
+  .scope #real { margin-bottom: 26px; }
 }
-@media (max-width: 640px) {
-  h1 { font-size: 1.7rem; }
+@media (max-width: 1000px) and (min-width: 721px) { .genes { padding: 16px 14px 14px; gap: 4px; } .genes b { font-size: .95rem; } .genes small { font-size: .7rem; } }
+@media (max-width: 720px) {
+  .hero { grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr); padding: 14px 12px 12px; min-height: 660px; height: 96svh; }
+  .hero h1 { font-size: clamp(2.5rem, 13.4vw, 4rem); max-width: none; line-height: .9; }
+  .hero .result { margin-top: 8px; max-width: none; font-size: 1.12rem; }
+  .cartoon { position: relative; right: auto; top: auto; order: 1; margin-top: 8px; text-align: center; font-size: .78rem; }
+  .says { font-size: 1rem; padding: 9px 12px; }
+  .genes { grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 13px 11px; gap: 7px 3px; }
+  .genes label { height: 102px; }
+  .genes label > span { min-height: 36px; }
+  .genes b { font-size: .9rem; } .genes small { font-size: .66rem; letter-spacing: -.01em; }
+  #intro { font-size: 1rem; color: var(--soft); margin: 0 0 14px; max-width: none; }
   #head { height: 480px; }
-  #whole { height: 330px; }
-  .genes { gap: 7px 6px; margin-top: 6px; }
-  .genes legend { padding-bottom: 3px; }
-  .genes label > span { padding: 4px 8px; min-height: 44px; }
-  .genes b { font-size: 0.96rem; }
-  .genes small { font-size: 0.7rem; }
-  .headline { margin: 12px 0 8px; }
-  .elle canvas { height: 210px; }
+  #whole { height: 400px; }
   .tools button { padding-inline: 11px; font-size: 0.92rem; }
-  .analysis, #all, .how { padding: 16px 16px 20px; }
   .row { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .axis > div:not(.ticks) { display: none; }
 }
+@media (max-width: 360px) { .genes b { font-size: .8rem; } .genes small { font-size: .6rem; } }
 @media (max-width: 350px) { #turnLeft, #turnRight { display: none; } }
 @media (prefers-reduced-motion: reduce) { *, ::before { animation: none !important; transition: none !important; } }

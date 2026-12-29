@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#06161b">
 <title>One Gene Out: switch off a gene in a mapped worm nervous system</title>
 <meta name="description" content="Switch off one gene and see which connections in the C. elegans wiring map lose their chemical messenger.">
 <link rel="preload" href="fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
@@ -13,29 +13,31 @@
 </head>
 <body>
 <a class="skip" href="#find">Skip to the neuron search</a>
-<header class="top">
-  <h1>One Gene Out</h1>
-  <p id="intro">302 mapped neurons of the worm <i>C. elegans</i>. Switch off one gene and see which messages stop.</p>
-  <a href="twins.html">Specimen puzzle</a>
-</header>
-
-<main>
+<header class="hero" id="hero">
+  <canvas id="elle" role="img" aria-label="Elle, a cartoon worm, standing in a lit dish of agar behind a box of switches"></canvas>
+  <div class="words">
+    <h1>One Gene Out</h1>
+    <p id="intro">302 mapped neurons of the worm <i>C.&nbsp;elegans</i>. Switch off one gene and see which messages stop.</p>
+    <p class="result" id="result" role="status">Loading the wiring map…</p>
+  </div>
+  <div class="perch" aria-hidden="true"></div>
+  <p class="says"></p>
+  <p class="cartoon">Elle is a cartoon, not data. Real worms have no eyes.</p>
   <fieldset class="genes" id="genes">
     <legend>Switch off a gene</legend>
   </fieldset>
-  <div class="allele-bar" role="group" aria-label="Allele strength">
-    <span>Allele model:</span>
-    <label><input type="radio" name="allele" value="null" checked> Complete knockout (0% left)</label>
-    <label><input type="radio" name="allele" value="hypomorph"> Partial-loss hypomorph (~30% left; faint or 1-slice links fail)</label>
-  </div>
+</header>
 
-  <div class="headline" role="status">
-    <p class="result" id="result">Loading the wiring map…</p>
-    <details class="more"><summary>What counts as quiet?</summary><p class="note" id="note"></p></details>
-  </div>
-
-  <div class="bench">
-    <div class="scope">
+<main>
+  <section class="dark" id="wiring">
+    <div class="options">
+      <h2>Her real wiring</h2>
+      <div class="allele-bar" role="group" aria-label="How much of the gene still works">
+        <label><input type="radio" name="allele" value="null" checked> Gene fully off</label>
+        <label><input type="radio" name="allele" value="hypomorph"> Gene mostly off (about 30% left, so only faint links fail)</label>
+      </div>
+      <details class="more"><summary>What counts as quiet?</summary><p class="note" id="note"></p></details>
+    </div>
       <figure class="view" id="wholeFig">
         <div class="stage">
           <canvas id="whole" role="img" aria-label="The whole worm and its wiring. The same information is in the neuron table below."></canvas>
@@ -50,6 +52,10 @@
         </div>
         <figcaption><span class="solid">Drag to turn it. Neuron positions are data. Skin, organs, eggs and crawling are drawn.</span> <span>About 1&nbsp;mm long, <span id="scale">drawn to scale</span>.</span></figcaption>
       </figure>
+  </section>
+
+  <div class="bench">
+    <div class="scope">
       <figure class="view" id="headFig">
         <h2>Click a neuron in the head</h2>
         <figcaption>The same head laid flat, with crowded dots nudged apart.</figcaption>
@@ -134,6 +140,7 @@
   </section>
 </main>
 <footer>
+  <p><a href="twins.html">Try the specimen puzzle: name the missing gene from its wiring</a></p>
   <p>Made by Aarav Nagar. Claude Code wrote the code, tests, text and video at Aarav Nagar’s request. Data belong to their authors; see the sources above.</p>
 </footer>
 <script type="module" src="js/app.js"></script>

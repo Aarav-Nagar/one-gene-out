@@ -87,17 +87,17 @@ def main():
         click(page, "#quizToggle")
         page.close()
 
-        # The first screen: finding, worm and real-mutant panel on a laptop, in reading order on a phone.
+        # The first screen: Elle, the switches and the finding on a laptop, in reading order on a phone.
         wide = browser.new_page(viewport={"width": 1440, "height": 900})
         wide.goto(url)
         wide.wait_for_selector("body[data-ready]")
-        for selector in ("#genes", "#result", "#whole", "#real .drawing"):
+        for selector in ("#elle", "#genes", "#result"):
             box = wide.locator(selector).bounding_box()
             assert box and box["y"] + box["height"] <= 900, f"{selector} is below the first screen: {box}"
         phone = browser.new_page(viewport={"width": 390, "height": 844})
         phone.goto(url)
         phone.wait_for_selector("body[data-ready]")
-        order = ["#genes", "#result", "#whole", "#real", "#head", "#intro"]
+        order = ["h1", "#result", "#genes", "#whole", "#real", "#head", "#intro"]
         tops = [phone.locator(s).bounding_box()["y"] for s in order]
         assert tops == sorted(tops), dict(zip(order, tops))
 
@@ -122,11 +122,14 @@ def main():
             deep.goto(url)
             deep.wait_for_selector("body[data-ready]")
             assert not deep.evaluate("document.body.classList.contains('flat')"), "no 3D worm"
-            deep.wait_for_function("oneGeneOut.solid.resting()", timeout=30000)
-            canvas = deep.locator(".elle canvas")
-            expect(canvas).to_be_visible()
-            deep.wait_for_function("document.querySelector('.elle canvas').width !== 300")
+            deep.wait_for_function("oneGeneOut.stage && oneGeneOut.stage.resting()", timeout=30000)
+            expect(deep.locator("#elle")).to_be_visible()
+            deep.wait_for_function("document.querySelector('#elle').width !== 300")
             expect(deep.locator(".says")).to_have_text("My back and belly tighten together. I shrink!")
+            box = deep.locator(".says").bounding_box()
+            assert box["y"] >= 0 and box["x"] + box["width"] <= 1440, f"speech bubble is cut off: {box}"
+            deep.locator("#whole").scroll_into_view_if_needed()
+            deep.wait_for_function("oneGeneOut.solid.resting()", timeout=30000)
             before = deep.evaluate("oneGeneOut.solid.position(0)")
             click(deep, "#lookHead")
             expect(deep.locator("#lookHead")).to_have_attribute("aria-pressed", "true")

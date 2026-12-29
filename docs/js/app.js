@@ -41,10 +41,9 @@ async function start() {
   const state = { gene: null, allele: 'null', effects: [], k: null, selected: null, showGaps: false, progress: 1, clock: 0 };
   // The whole worm is a solid 3D body where the browser can draw one, and a flat map where it can't.
   const solid = await import('./worm3d.js').then(m => m.createWorm3D($('whole'), data, { onPick: select })).catch(() => null);
-  const elle = solid && await import('./elle.js').then(m => m.createElle()).catch(() => null);
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   // Nothing moves if the reader asked for that, or if the computer can't keep up.
-  const resting = () => calm.matches || !!solid?.resting();
+  const resting = () => calm.matches || !!(solid?.resting() && stage?.resting());
   document.body.classList.toggle('flat', !solid);
   const maps = [
     createMap($('head'), data, { kind: 'head', onPick: select }),
@@ -60,29 +59,19 @@ async function start() {
   const narrow = matchMedia('(max-width: 1000px)');
   const arrange = () => {
     if (narrow.matches) {
-      $('wholeFig').after($('real'));
+      $('headFig').before($('real'));
       $('headFig').after($('intro'));
     } else {
       $('finder').before($('real'));
-      document.querySelector('header.top').append($('intro'));
+      $('result').before($('intro'));
     }
   };
   narrow.addEventListener('change', arrange);
   arrange();
-  const redraw = () => { maps.forEach(m => m.draw(state)); elle?.draw(state.clock, resting()); };
-  const talk = guessing => { elle?.show(state.gene?.id ?? 'none', guessing, state.clock); };
+  const redraw = () => { maps.forEach(m => m.draw(state)); stage?.draw(state.clock); };
+  const talk = guessing => { stage?.show(state.gene?.id ?? 'none', guessing, state.clock); };
 
-  const PLAIN_TRAITS = {
-    'unc-25': 'GABA · shrinks',
-    'unc-47': 'GABA · can’t send',
-    'eat-4': 'glutamate · touch',
-    'cha-1': 'ACh · slow/small',
-    'unc-17': 'ACh · can kill',
-    'tph-1': 'serotonin · fat/eggs',
-    'cat-2': 'dopamine · food cue',
-    'tdc-1': 'tyr/oct · turns',
-    'tbh-1': 'octopamine · hunger',
-  };
+  const PLATES = { 'cha-1': 'ACh', 'unc-17': 'ACh', 'tdc-1': 'tyramine' };
   let quizMode = false;
   let guessAnswer = null;
 
@@ -97,11 +86,14 @@ async function start() {
   const picker = $('genes');
   for (const gene of [null, ...genes.genes]) {
     const input = el('input', { type: 'radio', name: 'gene', value: gene ? gene.id : 'none', onchange: () => choose(gene) });
-    const messenger = gene ? (PLAIN_TRAITS[gene.id] || gene.removes.map(k => PATHWAY_NAMES[k]).join(', ')) : 'normal worm';
-    picker.append(el('label', { class: gene ? '' : 'plain' }, input, el('span', {}, el('b', {}, gene ? gene.id : 'none'), el('small', {}, messenger))));
+    const messenger = gene ? (PLATES[gene.id] || gene.removes.map(k => PATHWAY_NAMES[k]).join(', ')) : 'normal';
+    picker.append(el('label', { class: gene ? '' : 'plain' }, input, el('span', {}, el('b', {}, gene ? gene.id : 'all on'), el('small', {}, messenger))));
   }
 
-  let frame = 0, pulseBegan = 0;
+  const stage = solid && await import('./stage.js').then(m => m.createStage($('hero'), picker)).catch(() => null);
+  document.body.classList.toggle('staged', !!stage);
+
+  let frame = 0, pulseBegan = 0, settled = false;
   function animate() {
     cancelAnimationFrame(frame);
     const rest = () => { state.progress = 1; redraw(); };
@@ -112,7 +104,11 @@ async function start() {
       const t = state.selected != null ? 1 : Math.min(1, Math.max(0, (now - pulseBegan) / 2600));
       state.progress = t;
       state.clock = now * 0.001;
-      redraw();
+      maps[0].draw(state);
+      stage?.draw(state.clock);
+      // A worm that has come to rest is drawn once more, then left alone.
+      if (!solid?.resting() || !settled || t < 1) maps[1].draw(state);
+      settled = t === 1 && !!solid?.resting();
       frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);
@@ -221,7 +217,7 @@ async function start() {
     const box = $('gene'), real = $('real');
     talk(Boolean(gene) && quizMode && !guessAnswer);
     if (!gene) {
-      real.replaceChildren(el('h2', {}, 'A normal worm'), ...(elle ? [elle.figure] : []), el('p', {}, 'A gene is an instruction for building one part of a cell. A mutant is a worm in which a gene is broken. Choose one above.'));
+      real.replaceChildren(el('h2', {}, 'A normal worm'), el('p', {}, 'A gene is an instruction for building one part of a cell. A mutant is a worm in which a gene is broken. Choose one above.'));
       box.replaceChildren();
       return;
     }
@@ -250,7 +246,6 @@ async function start() {
       }, label)));
       real.replaceChildren(
         el('div', { class: 'real-head' }, el('h2', {}, 'Guess what ', el('i', {}, gene.id), ' does'), quizToggle),
-        ...(elle ? [elle.figure] : []),
         el('p', {}, `Switching off ${gene.id} removes ${msg}. Before revealing: how many of the worm's 4,879 chemical links go quiet?`),
         buttons,
         el('p', { class: 'small' }, 'Pick an option to compare your hunch with both the connectome math and the real mutant experiment.'),
@@ -260,7 +255,7 @@ async function start() {
     }
 
     const items = gene.real.flatMap(item => [el('p', {}, ...prose(item.text)), cite(item.refs)]);
-    const picture = elle ? elle.figure : drawing(gene.id);
+    const picture = stage ? null : drawing(gene.id);
     const guessNote = guessAnswer ? el('p', { class: 'guess-feedback' },
       guessAnswer === guessBucket(k)
         ? `Good eye: the connectome drops ${pct(k.chem.lost, k.chem.total)} (${fmt(k.chem.lost)} links).`
@@ -400,7 +395,7 @@ async function start() {
   width = $('head').clientWidth;
   choose(genes.genes[0]);
   // Where a neuron is drawn in the head view; the browser test clicks it.
-  window.oneGeneOut = { spot: name => maps[0].position(byName.get(name)), solid };
+  window.oneGeneOut = { spot: name => maps[0].position(byName.get(name)), solid, stage };
   document.body.dataset.ready = 'true';
 }
 
