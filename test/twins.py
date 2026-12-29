@@ -16,6 +16,10 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     expect(page.locator("#verdict")).to_contain_text("325 quiet links in common, 0 differing")
     page.click("#answer")
     expect(page.locator("#explanation")).to_contain_text("rule out more")
+    expect(page.locator(".card span").first).to_be_empty()
+    page.click("#hint")
+    expect(page.locator(".card span").first).to_contain_text("quiet")
+    page.click("#hint")
     genes = ["unc-25","unc-47","eat-4","cha-1","unc-17","tph-1","cat-2","tdc-1","tbh-1"]
     for index, i in enumerate([0, 7, 2, 4, 8, 1, 5, 3, 6]):  # the page's case order
         expect(page.locator("#title")).to_have_text(f"Case {index + 1} of 9")
@@ -24,10 +28,14 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             twins = twins or ([7, 8] if i in [7, 8] and level == 0 else [i])
             for g, gene in enumerate(genes):
                 page.set_checked(f"input[value={gene}]", g not in twins, force=True)
-            expect(page.locator("#answer")).to_have_text(f"Name {genes[i]}" if len(twins) == 1 else "Refuse: 2 still fit")
+            expect(page.locator("#answer")).to_have_text(f"Name {genes[i]}" if len(twins) == 1 else "Can’t tell yet: 2 not crossed out")
             page.click("#answer")
             expect(page.locator("#explanation")).to_have_class("good")
-            expect(page.locator("#explanation a")).to_have_count(len(twins))
+            has_caveat = len(twins) == 1 and genes[i] in {"cha-1", "unc-17", "cat-2"}
+            expect(page.locator("#explanation a")).to_have_count(len(twins) + int(has_caveat))
+            if has_caveat:
+                text = "30 to 40 percent" if genes[i] == "cat-2" else "hatching"
+                expect(page.locator("#explanation")).to_contain_text(text)
             page.set_checked(f"input[value={genes[i]}]", True, force=True)
             if len(twins) == 2:
                 page.click("#answer")

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>One Gene Out | Name the gene, or refuse</title><link rel="icon" href="data:,">
+<title>One Gene Out | Name the gene, or say you can’t tell</title><link rel="icon" href="data:,">
 <style>
 @font-face{font-family:Atkinson;src:url(fonts/atkinson-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:Atkinson;src:url(fonts/atkinson-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
@@ -15,6 +15,7 @@ a{color:var(--teal);font-weight:700;text-underline-offset:.15em;overflow-wrap:an
 h1{font-size:clamp(1.9rem,3.6vw,2.9rem);line-height:1.05;letter-spacing:-.025em;margin:22px 0 8px;text-wrap:balance}
 h2{font-size:clamp(1.35rem,2.4vw,1.8rem);line-height:1.2;margin:0 0 6px}h3{font-size:1.1rem;margin:0 0 4px}
 .lead{margin:0 0 20px;max-width:72ch}
+.src{font-size:.93rem;color:var(--soft)}
 .bench{display:grid;grid-template-columns:minmax(300px,5fr) minmax(0,8fr);gap:28px;align-items:start}
 .specimen{position:sticky;top:14px;background:var(--plate);border:2px solid var(--ink);border-radius:4px;box-shadow:4px 4px 0 rgb(21 37 43/.82);padding:14px 16px 18px}
 canvas{display:block;width:100%}
@@ -35,6 +36,7 @@ button.plain{background:var(--plate);color:var(--ink)}button.plain:hover:not(:di
 .card strong{font-style:italic;font-size:1.15rem}.card span{display:block;font-size:.88rem;line-height:1.35;min-height:1.35em;font-variant-numeric:tabular-nums}
 .card:has(:checked){background:transparent;border-color:var(--rule);border-style:dashed;box-shadow:none;color:var(--soft)}
 .card:has(:checked) canvas{opacity:.3}.card:has(:checked) strong{text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:var(--lost)}
+#hint{margin-top:14px}
 .answer{margin-top:18px;border-top:2px solid var(--ink);padding-top:16px}
 #explanation{margin:14px 0 0;font-size:1.1rem;max-width:70ch}#explanation:empty{display:none}
 #explanation strong{display:block;font-size:1.4rem;line-height:1.2;margin-bottom:4px}.good strong{color:#1c5f43}.bad strong{color:var(--lost)}
@@ -53,18 +55,19 @@ footer{margin-top:40px;padding-block:18px 36px;border-top:1px solid var(--rule);
 @media(max-width:620px){.grid{gap:8px}.card{padding:6px 7px}.card strong{font-size:1rem}.card span{font-size:.8rem;min-height:2.7em}button{padding:11px 12px}.specimen{padding:12px}}
 </style></head><body>
 <header><a href="./">One Gene Out</a><a href="#pair">Compare two genes</a></header>
-<main><h1>Nine suspects. Name the missing gene, or refuse.</h1>
-<p class="lead">This worm is missing one gene, and some of its nerve connections went quiet. Cross out every suspect whose worm doesn’t match. If more than one is left, the honest answer is that you can’t tell yet.</p>
+<main><h1>Nine suspects. Name the missing gene, or say you can’t tell.</h1>
+<p class="lead">This is <i>C. elegans</i>, a roundworm about 1 mm long whose wiring has been mapped. In this simulation, one gene is missing. The model predicts which nerve connections might go quiet. Zero is a clue too. Cross out every suspect whose worm doesn’t match. If more than one is left, the honest answer is that you can’t tell yet.<br><span class="src">Real data: <a href="https://doi.org/10.1038/s41586-019-1352-7">wiring, Cook et al. 2019</a> · <a href="https://doi.org/10.7554/eLife.95402">messengers, Wang et al. 2024</a></span></p>
 <div class="bench"><div class="specimen"><h2 id="title">Case 1 of 9</h2><canvas id="unknown" height="120" role="img"></canvas>
 <ul class="clues" id="clues"></ul><button type="button" class="plain" id="more"></button></div>
-<div><fieldset class="grid" id="cards"><legend><b>Tap a worm to cross it out.</b> Each dot is a neuron.</legend></fieldset>
+<div><fieldset class="grid" id="cards"><legend><b>Tap a worm to cross it out.</b> Each dot is a neuron. Compare the dark red dots with the unknown worm.</legend></fieldset>
+<button type="button" class="plain" id="hint" aria-pressed="false">Show counts</button>
 <div class="answer"><div class="actions"><button type="button" id="answer"></button><button type="button" class="plain" id="nextCase">Next case</button></div>
 <div id="explanation" role="status"></div></div></div></div>
 <section id="pair"><h2>Compare two genes by hand</h2><p class="lead">Two genes can do different jobs and still silence the same connections. Predict whether the two sets match, then follow a single neuron through the worm’s wiring table.</p>
 <div class="pick"><label>Specimen A<br><select id="a"></select></label><label>Specimen B<br><select id="b"></select></label>
 <button type="button" id="same" disabled>Same set</button><button type="button" id="different" disabled>Different sets</button></div>
 <div id="result"></div></section></main>
-<footer><p>How we count: a connection is quiet when its sending neuron loses every messenger listed for it, and partial when at least one messenger is left. Neurons that only take up a messenger are left out. Each directed connection counts once, whatever its number of synapses, and electrical links are not counted. These are model predictions for nine genes. They can’t diagnose a real animal or predict behavior.</p>
+<footer><p>How we count: a connection is quiet when its sending neuron loses every messenger listed for it, and partial when at least one messenger is left. Neurons that only take up a messenger are left out. Each directed connection counts once, whatever its number of synapses, and electrical links are not counted. These are model predictions for nine genes. The model tracks messenger loss and leaves out changes in development and behavior. A real specimen needs independent evidence.</p>
 <p>Built with AI assistance. <a href="./">Open One Gene Out</a></p></footer>
 <script type="module">
 import {knockout,joinNames} from './js/model.js';
@@ -78,7 +81,7 @@ const buttons=document.querySelectorAll('.pick button');
 const profiles=genes.map(g=>knockout(worm,g.removes));
 const places=bodyPositions(worm);
 const order=[0,7,2,4,8,1,5,3,6];
-let current=0,level=0;
+let current=0,level=0,counts=false;
 const n=x=>x.toLocaleString('en-US');
 const jobs={make:'makes a messenger',load:'loads a messenger'};
 function drawWorm(canvas,profile){
@@ -115,7 +118,7 @@ const italics=list=>list.map(g=>g.id).join(list.length>2?', ':' and ');
 function conclude(){
  const left=genes.filter((g,i)=>!cards[i].box.checked);
  $('answer').disabled=!left.length;
- $('answer').textContent=left.length===1?'Name '+left[0].id:left.length?'Refuse: '+left.length+' still fit':'Everyone is crossed out';
+ $('answer').textContent=left.length===1?'Name '+left[0].id:left.length?'Can’t tell yet: '+left.length+' not crossed out':'Everyone is crossed out';
 }
 function show(){
  const id=order[current],c=profiles[id].chem;
@@ -126,9 +129,10 @@ function show(){
   +(level>1?'<li>The missing gene normally '+jobs[genes[id].action]+(genes[id].action==='load'?' into its packets':'')+'</li>':'');
  $('more').hidden=level>1;$('more').textContent=level?'Get more evidence: the gene’s job':'Get more evidence: partial losses';
  drawWorm($('unknown'),profiles[id]);
- cards.forEach(({canvas,count,box},i)=>{drawWorm(canvas,profiles[i]);count.textContent=seen(i);box.setAttribute('aria-label','Cross out '+genes[i].id+', '+seen(i))});
+ cards.forEach(({canvas,count,box},i)=>{drawWorm(canvas,profiles[i]);count.textContent=counts?seen(i):level>1?jobs[genes[i].action]:'';box.setAttribute('aria-label','Cross out '+genes[i].id+', '+seen(i))});
  conclude();
 }
+$('hint').onclick=()=>{counts=!counts;$('hint').setAttribute('aria-pressed',counts);$('hint').textContent=counts?'Hide counts':'Show counts';show()};
 $('more').onclick=()=>{level++;$('explanation').replaceChildren();show();if(level>1)$('answer').focus({preventScroll:true})};
 $('nextCase').onclick=()=>{current=(current+1)%9;level=0;cards.forEach(c=>c.box.checked=false);$('explanation').replaceChildren();show();$('title').scrollIntoView({block:'nearest'})};
 $('answer').onclick=()=>{
@@ -138,9 +142,18 @@ $('answer').onclick=()=>{
  out.className=kept<0&&lost<0?'good':'bad';
  if(lost>=0){head.textContent='You crossed out one that fits.';body.textContent=genes[lost].id+' matches everything you’ve been shown: '+seen(lost)+'.'}
  else if(kept>=0){head.textContent='You can rule out more.';body.textContent=genes[kept].id+' is still in, but its worm shows '+seen(kept)+'. The unknown worm shows '+seen(order[current])+'.'}
- else if(matching.length>1){head.textContent='Right to refuse.';body.textContent=italics(matching)+' both match'+(level?' on every connection count. The wiring can’t separate them. You need a different kind of evidence: what the gene does.':', with '+n(c.lost)+' quiet connections each. Naming one now would be a guess. Get more evidence and see if they separate.')}
+ else if(matching.length>1){head.textContent='Right. You can’t tell yet.';body.textContent=italics(matching)+' match'+(level?' on the counts shown so far. Look at a different kind of clue: what the gene does.':', with '+n(c.lost)+' quiet connections each. Naming one now would be a guess. Get more evidence and see if they separate.')}
  else{head.textContent='It’s '+matching[0].id+'.';body.textContent='It is the only one of the nine that fits. That identifies the case in this model; a real animal would need a genetic test.'}
  out.replaceChildren(head,body);
+ const gene=genes[order[current]].id;
+ if(kept<0&&lost<0&&matching.length===1&&['unc-17','cha-1','cat-2'].includes(gene)){
+   const isDopamine=gene==='cat-2', caveat=document.createElement('p'), source=document.createElement('a');
+   caveat.textContent=isDopamine?'The model removes all dopamine from the relevant connections. In one published cat-2 strain, worms retained 30 to 40 percent of normal dopamine. ':'This is a wiring-only scenario. In real worms, complete loss of either cha-1 or unc-17 is lethal soon after hatching. ';
+   source.href=isDopamine?'https://doi.org/10.1371/journal.pone.0102958':'https://www.ncbi.nlm.nih.gov/books/NBK20199/';
+   source.textContent='Source';
+   caveat.append(source);
+   out.append(caveat);
+ }
  if(kept<0&&lost<0){
   const p=document.createElement('p');p.style.margin='6px 0 0';p.append('Read the lab work: ');
   matching.forEach((g,i)=>{const ref=refs[g.real[0].refs[0]],link=document.createElement('a');link.href=ref.url;link.title=ref.title;link.textContent=g.id+' ('+ref.short+')';p.append(i?', ':'',link)});
@@ -192,7 +205,7 @@ buttons.forEach((button,guess)=>button.onclick=()=>{
  function trace(){
    const i=Number($('sender').value),targets=affected.get(i).map(j=>names[j]);
    const messengers=worm.neurons[i].nt.map(m=>joinNames([m.t])+(m.role==='makes'?'':' (uptake)')).join(', ');
-   $('trace').textContent=names[i]+' → '+targets[0]+'. Listed for '+names[i]+': '+messengers+'. '+pair.map((g,k)=>g.id+' → '+labels[[a,b][k].effects[i]]).join(' · ')+'. All '+targets.length+' outgoing links inherit the sender’s classification.';
+   $('trace').textContent=names[i]+' → '+targets[0]+'. Listed for '+names[i]+': '+messengers+'. '+pair.map((g,k)=>g.id+' → '+labels[[a,b][k].effects[i]]).join(' · ')+'. All '+targets.length+' of its outgoing links get the same result, because they share this sender.';
    $('targets').textContent=targets.join(', ');
  }
  $('sender').onchange=trace;
