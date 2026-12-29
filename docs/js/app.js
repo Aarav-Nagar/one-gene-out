@@ -38,7 +38,7 @@ async function start() {
   const byName = new Map(data.neurons.map((n, i) => [n.name.toUpperCase(), i]));
   const order = data.neurons.map((n, i) => i).sort((a, b) => data.neurons[a].pos[0] - data.neurons[b].pos[0] || a - b);
 
-  const state = { gene: null, effects: [], k: null, selected: null, showGaps: false, progress: 1, clock: 0 };
+  const state = { gene: null, allele: 'null', effects: [], k: null, selected: null, showGaps: false, progress: 1, clock: 0 };
   // The whole worm is a solid 3D body where the browser can draw one, and a flat map where it can't.
   const solid = await import('./worm3d.js').then(m => m.createWorm3D($('whole'), data, { onPick: select })).catch(() => null);
   const elle = solid && await import('./elle.js').then(m => m.createElle()).catch(() => null);
@@ -118,10 +118,17 @@ async function start() {
     frame = requestAnimationFrame(step);
   }
 
+  document.querySelectorAll('input[name="allele"]').forEach(el => {
+    el.addEventListener('change', () => {
+      state.allele = el.value;
+      if (state.gene !== undefined) choose(state.gene);
+    });
+  });
+
   function choose(gene) {
     state.gene = gene;
     guessAnswer = null;
-    const k = knockout(data, gene ? gene.removes : []);
+    const k = knockout(data, gene ? gene.removes : [], { allele: state.allele });
     state.k = k;
     state.effects = k.effects;
     picker.querySelector(`input[value="${gene ? gene.id : 'none'}"]`).checked = true;
@@ -149,7 +156,11 @@ async function start() {
     }
     const what = joinNames(gene.removes);
     const lose = gene.action === 'load' ? 'cannot properly send' : 'lose';
-    if (k.chem.lost) {
+    const hyp = state.allele === 'hypomorph';
+    if (hyp) {
+      out.replaceChildren('With partial-loss ', el('i', {}, gene.id), ` (~30% ${what} retained), `,
+        el('b', {}, `${fmt(k.chem.lost)} weak 1-slice/faint links fail`), ` while ${fmt(k.chem.partial)} stronger links keep reduced signal.`);
+    } else if (k.chem.lost) {
       out.replaceChildren('Without ', el('i', {}, gene.id), `, ${plural(k.neurons.lost, 'neuron')} ${lose} their only known messenger. `,
         el('b', {}, `${fmt(k.chem.lost)} of ${fmt(k.chem.total)} chemical connections (${pct(k.chem.lost, k.chem.total)}) go quiet.`));
     } else {
@@ -157,6 +168,12 @@ async function start() {
         '. Yet real mutants behave differently.');
     }
     const notes = [];
+    if (!hyp && ['cha-1', 'unc-17'].includes(gene.id)) {
+      notes.push(`Lethal null caveat: complete loss of ${gene.id} kills worms soon after hatching; behavioral studies use partial-loss alleles (toggle above).`);
+    }
+    if (!hyp && gene.id === 'cat-2') {
+      notes.push('Residual dopamine note: published cat-2 mutants can retain ~30–40% of normal dopamine (try the partial-loss toggle above).');
+    }
     if (k.neurons.partial) {
       notes.push(`${plural(k.neurons.partial, 'neuron')} ${k.neurons.partial === 1 ? 'loses' : 'lose'} ${what} but ${k.neurons.partial === 1 ? 'keeps' : 'keep'} another messenger (${plural(k.chem.partial, 'connection')}).`);
     }
@@ -270,7 +287,9 @@ async function start() {
     add(0, `of ${fmt(k.gapTotal)} gap junctions changed`);
     box.replaceChildren(
       el('h3', {}, 'What the map predicts'), tally,
-      el('h3', {}, 'What the map does not explain'), el('p', {}, ...prose(gene.gap)), cite(gene.gapRefs),
+      el('h3', {}, 'What the map does not explain'), el('p', {}, ...prose(gene.gap)),
+      el('p', { class: 'small' }, 'Receptor polarity: whether a synapse excites or inhibits depends on postsynaptic receptors not in the wiring matrix.'),
+      cite(gene.gapRefs),
     );
   }
 

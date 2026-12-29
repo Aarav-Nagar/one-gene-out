@@ -1,5 +1,7 @@
 # One Gene Out
 
+**[Interactive test](https://aarav-nagar.github.io/one-gene-out/twins.html)** · Nine suspect worms, one unknown. Cross out the ones that do not match, then name the gene or refuse because the evidence cannot separate them. Compare any two genes by hand. Trace an individual sender to every target and compare the model with published observations. Added December 28 with OpenAI Codex.
+
 **Switch off one gene in a model of a tiny worm and see which nerve connections lose their chemical messenger.**
 
 [**Open the site**](https://aarav-nagar.github.io/one-gene-out/) · [Full details and sources](DETAILS.md) · [Study plan](ANALYSIS.md)
@@ -11,6 +13,7 @@
 The worm *C. elegans* is 1 mm long and has 302 nerve cells. Scientists have mapped how they connect. Nerve cells talk using chemicals, and certain genes are needed for each chemical.
 
 - **Pick a gene** and the connections that lose their chemical messenger go dark on the map.
+- **Test partial-loss mutations** (`~30% left`, hypomorph mode) on both pages to see strong multi-slice connections stay partially active while faint or 1-slice links fall silent, contrasting complete nulls (`cha-1` / `unc-17` lethality, `cat-2` residual dopamine) and postsynaptic receptor polarity (`unc-49` vs `exp-1`).
 - **See the real worm.** Each gene links to published studies of worms that lack it.
 - **Search any nerve cell** to see what it connects to and which messengers it uses.
 

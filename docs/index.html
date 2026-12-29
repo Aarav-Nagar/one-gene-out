@@ -16,12 +16,18 @@
 <header class="top">
   <h1>One Gene Out</h1>
   <p id="intro">302 mapped neurons of the worm <i>C. elegans</i>. Switch off one gene and see which messages stop.</p>
+  <a href="twins.html">Specimen puzzle</a>
 </header>
 
 <main>
   <fieldset class="genes" id="genes">
     <legend>Switch off a gene</legend>
   </fieldset>
+  <div class="allele-bar" role="group" aria-label="Allele strength">
+    <span>Allele model:</span>
+    <label><input type="radio" name="allele" value="null" checked> Complete knockout (0% left)</label>
+    <label><input type="radio" name="allele" value="hypomorph"> Partial-loss hypomorph (~30% left; faint or 1-slice links fail)</label>
+  </div>
 
   <div class="headline" role="status">
     <p class="result" id="result">Loading the wiring map…</p>

@@ -43,6 +43,9 @@ button:active { transform: translateY(4px); box-shadow: 0 0 0 var(--deeper); }
 button.link { font: inherit; font-weight: 700; min-height: 0; background: none; box-shadow: none; padding: 3px 2px; color: var(--borrow); text-decoration: underline; text-underline-offset: 0.15em; }
 button.link:hover { background: none; color: var(--lost); }
 button.link:active { transform: none; }
+.allele-bar { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; margin: 10px 0 4px; font-size: 0.92rem; color: var(--soft); }
+.allele-bar > span { font-weight: 700; color: var(--ink); }
+.allele-bar label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
 
 .genes { border: 0; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
 .genes legend { padding: 0 0 6px; font-weight: 700; color: var(--soft); font-size: 0.95rem; }

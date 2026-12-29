@@ -13,18 +13,20 @@ export const joinNames = keys => keys.map(k => PATHWAY_NAMES[k]).join(' and ');
  *  'lost'    it made them and has nothing else in the table
  *  'partial' it made one but keeps another messenger
  *  'borrows' it only takes them up from neighbours */
-export function neuronEffect(neuron, removed) {
+export function neuronEffect(neuron, removed, { allele = 'null' } = {}) {
   const hit = neuron.nt.filter(m => removed.includes(m.t));
   if (!hit.length) return 'none';
   if (!hit.some(m => m.role === 'makes')) return 'borrows';
-  return neuron.nt.some(m => !removed.includes(m.t)) ? 'partial' : 'lost';
+  if (neuron.nt.some(m => !removed.includes(m.t))) return 'partial';
+  if (allele === 'hypomorph' && hit.some(m => m.role === 'makes' && !m.dim)) return 'partial';
+  return 'lost';
 }
 
 /** Counts for one knocked-out gene. */
-export function knockout(data, removed) {
+export function knockout(data, removed, { allele = 'null', minSynapses = 1 } = {}) {
   const nN = data.neurons.length;
   const nM = data.muscles.length;
-  const effects = data.neurons.map(n => neuronEffect(n, removed));
+  const effects = data.neurons.map(n => neuronEffect(n, removed, { allele }));
   const neurons = { lost: 0, partial: 0, borrows: 0, total: nN };
   for (const e of effects) if (e !== 'none') neurons[e] += 1;
 
@@ -33,14 +35,17 @@ export function knockout(data, removed) {
   const toNeuron = zero();
   const toMuscle = zero();
   const toOther = zero();
-  for (const [a, b] of data.chem) {
+  for (const [a, b, w = 2] of data.chem) {
     const kind = b < nN ? toNeuron : b < nN + nM ? toMuscle : toOther;
     chem.total += 1;
     kind.total += 1;
-    const e = a < nN ? effects[a] : 'none';
+    let e = a < nN ? effects[a] : 'none';
+    if (allele === 'hypomorph' && e === 'partial' && w <= minSynapses && neuronEffect(data.neurons[a], removed, { allele: 'null' }) === 'lost') {
+      e = 'lost';
+    }
     if (e !== 'none') { chem[e] += 1; kind[e] += 1; }
   }
-  return { effects, neurons, chem, toNeuron, toMuscle, toOther, gapTotal: data.gap.length };
+  return { effects, neurons, chem, toNeuron, toMuscle, toOther, gapTotal: data.gap.length, allele };
 }
 
 /** Returns count(cut): the number of simple directed paths of 1..maxLen chemical

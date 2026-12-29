@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One Gene Out | Name the gene, or say you can’t tell</title><link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Atkinson;src:url(fonts/atkinson-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Atkinson;src:url(fonts/atkinson-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:Atkinson;src:url(fonts/atkinson-700-italic.woff2) format('woff2');font-weight:700;font-style:italic;font-display:swap}
+:root{--field:#efe5cf;--plate:#fbf5e6;--cream:#f4ebd5;--ink:#15252b;--soft:#43555a;--rule:#bfb196;--lost:#a61152;--part:#915200;--teal:#115872}
+*{box-sizing:border-box}
+body{margin:0;background:var(--field) radial-gradient(rgb(21 37 43/.045) 1px,transparent 0) 0 0/16px 16px;color:var(--ink);font:1rem/1.5 Atkinson,sans-serif}
+header,main,footer{max-width:1320px;margin:auto;padding-inline:clamp(12px,2.4vw,32px)}
+header{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline;padding-block:12px 10px;border-bottom:2px solid var(--ink)}
+header a:first-child{font-size:1.3rem;letter-spacing:-.02em;color:var(--ink);text-decoration:none;margin-right:auto}
+a{color:var(--teal);font-weight:700;text-underline-offset:.15em;overflow-wrap:anywhere}
+h1{font-size:clamp(1.9rem,3.6vw,2.9rem);line-height:1.05;letter-spacing:-.025em;margin:22px 0 8px;text-wrap:balance}
+h2{font-size:clamp(1.35rem,2.4vw,1.8rem);line-height:1.2;margin:0 0 6px}h3{font-size:1.1rem;margin:0 0 4px}
+.lead{margin:0 0 20px;max-width:72ch}
+.src{font-size:.93rem;color:var(--soft)}
+.bench{display:grid;grid-template-columns:minmax(300px,5fr) minmax(0,8fr);gap:28px;align-items:start}
+.specimen{position:sticky;top:14px;background:var(--plate);border:2px solid var(--ink);border-radius:4px;box-shadow:4px 4px 0 rgb(21 37 43/.82);padding:14px 16px 18px}
+canvas{display:block;width:100%}
+.clues{list-style:none;margin:10px 0 14px;padding:0}.clues li{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--rule)}
+.clues b{font-size:1.45rem;line-height:1.1;min-width:3.4ch;text-align:right;font-variant-numeric:tabular-nums}.clues .q b{color:var(--lost)}.clues .p b{color:var(--part)}
+.clues .hid{color:var(--soft)}
+i.d,i.r{display:inline-block;flex:none;width:12px;height:12px;border-radius:50%}i.d{background:var(--lost)}i.r{border:3px solid var(--part)}
+button{font:700 1rem Atkinson,sans-serif;padding:11px 16px;border-radius:3px;border:1.5px solid var(--ink);background:var(--ink);color:#fff4da;cursor:pointer;box-shadow:0 2px 0 rgb(21 37 43/.35)}
+button:hover:not(:disabled){background:#263f48}button:disabled{opacity:.5;cursor:default}
+button.plain{background:var(--plate);color:var(--ink)}button.plain:hover:not(:disabled){background:var(--cream)}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;border:0;padding:0;margin:0}
+.grid legend{padding:0 0 8px}
+.card{position:relative;display:block;background:var(--plate);border:1.5px solid var(--ink);border-radius:4px;padding:8px 10px 9px;box-shadow:2px 2px 0 rgb(21 37 43/.25)}
+.card input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.card:hover{background:#fffdf5}.card:has(:focus-visible){outline:3px solid var(--teal);outline-offset:2px}
+.card strong{font-style:italic;font-size:1.15rem}.card span{display:block;font-size:.88rem;line-height:1.35;min-height:1.35em;font-variant-numeric:tabular-nums}
+.card:has(:checked){background:transparent;border-color:var(--rule);border-style:dashed;box-shadow:none;color:var(--soft)}
+.card:has(:checked) canvas{opacity:.3}.card:has(:checked) strong{text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:var(--lost)}
+#hint{margin-top:14px}
+.answer{margin-top:18px;border-top:2px solid var(--ink);padding-top:16px}
+#explanation{margin:14px 0 0;font-size:1.1rem;max-width:70ch}#explanation:empty{display:none}
+#explanation strong{display:block;font-size:1.4rem;line-height:1.2;margin-bottom:4px}.good strong{color:#1c5f43}.bad strong{color:var(--lost)}
+#pair{margin-top:56px;padding-top:26px;border-top:2px solid var(--ink)}
+.pick{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:end;margin-bottom:18px}
+label{font-weight:700}select{font:1rem Atkinson,sans-serif;padding:10px;border:1.5px solid var(--ink);border-radius:3px;background:var(--plate);color:var(--ink);max-width:100%;min-width:120px}
+#verdict{font-size:1.4rem;line-height:1.25;font-weight:700;margin:.4em 0}
+#result p{max-width:78ch}#result section{margin:1.6em 0;padding:16px;background:var(--plate);border:1.5px solid var(--ink);border-radius:4px}
+#result h2{font-size:1.25rem}#result table{width:100%;max-width:720px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#result td,#result th{text-align:right;padding:.5rem .2rem;border-bottom:1px solid var(--rule)}#result th:first-child{text-align:left}
+summary{cursor:pointer;font-weight:700;color:var(--teal)}#targets{overflow-wrap:anywhere}
+#overlap{display:flex;height:18px;margin-top:1em;max-width:720px;background:var(--rule)}#overlap i{background:var(--lost)}#overlap i:first-child{background:var(--teal)}#overlap i:last-child{background:var(--part)}
+#contrast{margin-bottom:1em}
+footer{margin-top:40px;padding-block:18px 36px;border-top:1px solid var(--rule);font-size:.93rem;color:var(--soft)}footer p{max-width:95ch}
+@media(max-width:900px){.bench{grid-template-columns:minmax(0,1fr)}.specimen{position:static}}
+@media(max-width:620px){.grid{gap:8px}.card{padding:6px 7px}.card strong{font-size:1rem}.card span{font-size:.8rem;min-height:2.7em}button{padding:11px 12px}.specimen{padding:12px}}
+</style></head><body>
+<header><a href="./">One Gene Out</a><a href="#pair">Compare two genes</a><a href="./">302-neuron map</a></header>
+<main><h1>Nine suspects. Name the missing gene, or say you can’t tell.</h1>
+<p class="lead">This is <i>C. elegans</i>, a roundworm about 1 mm long whose wiring has been mapped. In this simulation, one gene is missing. The model predicts which nerve connections might go quiet. Zero is a clue too. Cross out every suspect whose worm doesn’t match. If more than one is left, the honest answer is that you can’t tell yet.<br><span class="src">Real data: <a href="https://doi.org/10.1038/s41586-019-1352-7">wiring, Cook et al. 2019</a> · <a href="https://doi.org/10.7554/eLife.95402">messengers, Wang et al. 2024</a></span></p>
+<div class="bench"><div class="specimen"><h2 id="title">Case 1 of 9</h2><canvas id="unknown" height="120" role="img"></canvas>
+<ul class="clues" id="clues"></ul><button type="button" class="plain" id="more"></button></div>
+<div><fieldset class="grid" id="cards"><legend><b>Tap a worm to cross it out.</b> Each dot is a neuron. Compare the dark red dots with the unknown worm.</legend></fieldset>
+<button type="button" class="plain" id="hint" aria-pressed="false">Show counts</button>
+<div class="answer"><div class="actions"><button type="button" id="answer"></button><button type="button" class="plain" id="nextCase">Next case</button></div>
+<div id="explanation" role="status"></div></div></div></div>
+<section id="pair"><h2>Compare two genes by hand</h2><p class="lead">Two genes can do different jobs and still silence the same connections. Predict whether the two sets match, then follow a single neuron through the worm’s wiring table.</p>
+<div class="pick"><label>Specimen A<br><select id="a"></select></label><label>Specimen B<br><select id="b"></select></label><label>Allele model<br><select id="allele"><option value="null">Complete null (0% left)</option><option value="hypomorph">Partial loss (~30% left)</option></select></label>
+<button type="button" id="same" disabled>Same set</button><button type="button" id="different" disabled>Different sets</button></div>
+<details class="small" style="margin-bottom:14px"><summary>Counting rule &amp; receptor caveat</summary><p>A connection is <strong>quiet</strong> when its sender loses every messenger listed for it, and <strong>partial</strong> when at least one messenger (or residual ~30% expression on multi-slice links in partial-loss mode) remains. Postsynaptic receptors that decide whether a signal excites or inhibits (e.g., GABA inhibiting body muscles via UNC-49 vs exciting gut muscles via EXP-1) are absent from this wiring table.</p></details>
+<div id="result"></div></section></main>
+<footer><p>How we count: a connection is quiet when its sending neuron loses every messenger listed for it, and partial when at least one messenger is left. Neurons that only take up a messenger are left out. Each directed connection counts once, whatever its number of synapses, and electrical links are not counted. These are model predictions for nine genes. The model tracks messenger loss and leaves out changes in development and behavior. A real specimen needs independent evidence.</p>
+<details><summary>Check the count yourself</summary><p>Compare <i>unc-25</i> and <i>unc-47</i>. Both remove GABA in this model. A sender that makes only GABA loses its messenger on every outgoing chemical link. A sender that also makes another messenger keeps that one, so those links count as partial. In the comparison, select a sender to see exactly which targets inherit its result.</p><p><a href="data/worm.json">Wiring and messengers JSON</a> · <a href="data/genes.json">Gene rules and observations JSON</a> · <a href="https://github.com/Aarav-Nagar/one-gene-out/blob/main/DETAILS.md#sources">Source versions and SHA-256 checksums</a></p></details>
+<p>Built with AI assistance. <a href="./">Open One Gene Out</a></p></footer>
+<script type="module">
+import {knockout,joinNames} from './js/model.js';
+import {midline,radius,bodyPositions} from './js/map.js';
+const $=id=>document.getElementById(id);
+const [worm,{genes,refs}]=await Promise.all(['worm','genes'].map(async n=>(await fetch('data/'+n+'.json')).json())).catch(error=>{
+ $('explanation').textContent='The wiring table could not load. Check your connection and reload this page.';
+ throw error;
+});
+const buttons=document.querySelectorAll('.pick button');
+const profiles=genes.map(g=>knockout(worm,g.removes));
+const places=bodyPositions(worm);
+const order=[0,7,2,4,8,1,5,3,6];
+let current=0,level=0,counts=false;
+const n=x=>x.toLocaleString('en-US');
+const jobs={make:'makes a messenger',load:'loads a messenger'};
+function drawWorm(canvas,profile){
+ const box=canvas.clientWidth;if(!box)return;
+ const ratio=devicePixelRatio||1,scale=(box-8)/850,h=scale*170+10;
+ canvas.style.height=h+'px';canvas.width=box*ratio;canvas.height=h*ratio;
+ const c=canvas.getContext('2d');c.scale(ratio,ratio);
+ const at=(u,v)=>[4+(u+366)*scale,h/2-(v+midline(u))*scale];
+ c.beginPath();
+ for(let u=-362;u<=480;u+=4)c.lineTo(...at(u,radius(u)));
+ for(let u=480;u>=-362;u-=4)c.lineTo(...at(u,-radius(u)));
+ c.closePath();c.fillStyle='#efe0bd';c.fill();c.strokeStyle='#15252b';c.lineWidth=1.3;c.stroke();
+ const size=Math.max(1.7,box/190);
+ const dot=(kind,color,r,ring)=>profile.effects.forEach((e,i)=>{
+  if(e!==kind)return;
+  c.beginPath();c.arc(...at(...places[i]),r,0,7);
+  if(ring){c.strokeStyle=color;c.lineWidth=Math.max(1.2,r*.55);c.stroke()}else{c.fillStyle=color;c.fill()}
+ });
+ for(const quiet of ['none','borrows'])dot(quiet,'#8e8a74',size*.45);
+ if(level)dot('partial','#915200',size,true);else dot('partial','#8e8a74',size*.45);
+ dot('lost','#a61152',size);
+}
+const seen=(i)=>{const c=profiles[i].chem;return n(c.lost)+' quiet'+(level?', '+n(c.partial)+' partial':'')+(level>1?'; '+jobs[genes[i].action]:'')};
+const cards=genes.map(g=>{
+ const label=document.createElement('label'),box=document.createElement('input'),canvas=document.createElement('canvas'),name=document.createElement('strong'),count=document.createElement('span');
+ label.className='card';box.type='checkbox';box.name='out';box.value=g.id;name.textContent=g.id;box.setAttribute('aria-label','Cross out '+g.id);
+ label.append(box,canvas,name,count);$('cards').append(label);
+ box.onchange=()=>{$('explanation').replaceChildren();conclude()};
+ return {box,canvas,count};
+});
+const fits=i=>{const a=profiles[order[current]].chem,b=profiles[i].chem;
+ return a.lost===b.lost&&(level<1||a.partial===b.partial)&&(level<2||genes[i].action===genes[order[current]].action)};
+const italics=list=>list.map(g=>g.id).join(list.length>2?', ':' and ');
+function conclude(){
+ const left=genes.filter((g,i)=>!cards[i].box.checked);
+ $('answer').disabled=!left.length;
+ $('answer').textContent=left.length===1?'Name '+left[0].id:left.length?'Can’t tell yet: '+left.length+' not crossed out':'Everyone is crossed out';
+}
+function show(){
+ const id=order[current],c=profiles[id].chem;
+ $('title').textContent='Case '+(current+1)+' of 9';
+ $('unknown').setAttribute('aria-label','Unknown worm with '+c.lost+' quiet connections'+(level?' and '+c.partial+' partial losses':''));
+ $('clues').innerHTML='<li class="q"><i class="d"></i><b>'+n(c.lost)+'</b> connections went quiet</li>'
+  +(level?'<li class="p"><i class="r"></i><b>'+n(c.partial)+'</b> lost only part of their signal</li>':'')
+  +(level>1?'<li>The missing gene normally '+jobs[genes[id].action]+(genes[id].action==='load'?' into its packets':'')+'</li>':'');
+ $('more').hidden=level>1;$('more').textContent=level?'Get more evidence: the gene’s job':'Get more evidence: partial losses';
+ drawWorm($('unknown'),profiles[id]);
+ cards.forEach(({canvas,count,box},i)=>{drawWorm(canvas,profiles[i]);count.textContent=counts?seen(i):level>1?jobs[genes[i].action]:'';box.setAttribute('aria-label','Cross out '+genes[i].id+', '+seen(i))});
+ conclude();
+}
+$('hint').onclick=()=>{counts=!counts;$('hint').setAttribute('aria-pressed',counts);$('hint').textContent=counts?'Hide counts':'Show counts';show()};
+$('more').onclick=()=>{level++;$('explanation').replaceChildren();show();if(level>1)$('answer').focus({preventScroll:true})};
+$('nextCase').onclick=()=>{current=(current+1)%9;level=0;cards.forEach(c=>c.box.checked=false);$('explanation').replaceChildren();show();$('title').scrollIntoView({block:'nearest'})};
+$('answer').onclick=()=>{
+ const matching=genes.filter((g,i)=>fits(i)),out=$('explanation'),c=profiles[order[current]].chem;
+ const kept=genes.findIndex((g,i)=>!cards[i].box.checked&&!fits(i)),lost=genes.findIndex((g,i)=>cards[i].box.checked&&fits(i));
+ const head=document.createElement('strong'),body=document.createElement('p');body.style.margin='0';
+ out.className=kept<0&&lost<0?'good':'bad';
+ if(lost>=0){head.textContent='You crossed out one that fits.';body.textContent=genes[lost].id+' matches everything you’ve been shown: '+seen(lost)+'.'}
+ else if(kept>=0){head.textContent='You can rule out more.';body.textContent=genes[kept].id+' is still in, but its worm shows '+seen(kept)+'. The unknown worm shows '+seen(order[current])+'.'}
+ else if(matching.length>1){head.textContent='Right. You can’t tell yet.';body.textContent=italics(matching)+' match'+(level?' on the counts shown so far. Look at a different kind of clue: what the gene does.':', with '+n(c.lost)+' quiet connections each. Naming one now would be a guess. Get more evidence and see if they separate.')}
+ else{head.textContent='It’s '+matching[0].id+'.';body.textContent='It is the only one of the nine that fits. That identifies the case in this model; a real animal would need a genetic test.'}
+ out.replaceChildren(head,body);
+ const gene=genes[order[current]].id;
+ if(kept<0&&lost<0&&matching.length===1&&['unc-17','cha-1','cat-2'].includes(gene)){
+   const isDopamine=gene==='cat-2', caveat=document.createElement('p'), source=document.createElement('a');
+   caveat.textContent=isDopamine?'The model removes all dopamine from the relevant connections. In one published cat-2 strain, worms retained 30 to 40 percent of normal dopamine. ':'This is a wiring-only scenario. In real worms, complete loss of either cha-1 or unc-17 is lethal soon after hatching. ';
+   source.href=isDopamine?'https://doi.org/10.1371/journal.pone.0102958':'https://www.ncbi.nlm.nih.gov/books/NBK20199/';
+   source.textContent='Source';
+   caveat.append(source);
+   out.append(caveat);
+ }
+ if(kept<0&&lost<0){
+  const p=document.createElement('p');p.style.margin='6px 0 0';p.append('Read the lab work: ');
+  matching.forEach((g,i)=>{const ref=refs[g.real[0].refs[0]],link=document.createElement('a');link.href=ref.url;link.title=ref.title;link.textContent=g.id+' ('+ref.short+')';p.append(i?', ':'',link)});
+  out.append(p);
+ }
+};
+show();
+let resize;addEventListener('resize',()=>{cancelAnimationFrame(resize);resize=requestAnimationFrame(show)});
+for(const id of ['a','b']){
+  genes.forEach((g,i)=>$(id).add(new Option(g.id,i)));
+  $(id).onchange=reset;
+}
+$('allele').onchange=reset;
+$('b').selectedIndex=1;
+function reset(){
+ const same=$('a').value===$('b').value;
+ $('result').textContent=same?'Choose two different genes.':'';
+ buttons.forEach(b=>b.disabled=same);
+}
+reset();
+buttons.forEach((button,guess)=>button.onclick=()=>{
+ const pair=[genes[$('a').value],genes[$('b').value]], allele=$('allele').value;
+ const [a,b]=pair.map(g=>knockout(worm,g.removes,{allele}));
+ const linkState=(res,g,i,w=2)=>{
+  const e=res.effects[i];
+  if(allele==='hypomorph'&&e==='partial'&&w<=1&&knockout(worm,g.removes,{allele:'null'}).effects[i]==='lost')return 'lost';
+  return e;
+ };
+ const shared=worm.chem.filter(([i,,w])=>linkState(a,pair[0],i,w)==='lost'&&linkState(b,pair[1],i,w)==='lost').length;
+ const diff=a.chem.lost+b.chem.lost-2*shared;
+ const row=(label,x,y)=>'<tr><th scope="row">'+label+'</th><td>'+x+'</td><td>'+y+'</td></tr>';
+ $('result').innerHTML='<p id="verdict" role="status">'+(guess===Number(diff>0)?'Correct. ':'Check your prediction. ')+shared+' quiet links in common, '+diff+' differing out of '+worm.chem.length+(allele==='hypomorph'?' (partial-loss mode: weak 1-slice or faint links fail)':'')+'.</p><table><tr><th>Model</th><th>'+pair[0].id+'</th><th>'+pair[1].id+'</th></tr>'+row('Quiet links',a.chem.lost,b.chem.lost)+row('Partial losses',a.chem.partial,b.chem.partial)+row('Quiet only here',a.chem.lost-shared,b.chem.lost-shared)+row('Quiet to muscle',a.toMuscle.lost,b.toMuscle.lost)+'</table><p>'+pair.map(g=>g.id+' helps '+(g.action==='load'?'load into vesicles':'make')+' the following messenger(s): '+joinNames(g.removes)).join('. ')+'. '+(diff?'Try unc-25 against unc-47 as a control.':a.chem.partial!==b.chem.partial?'Same quiet set, different partial losses.':'Matching quiet sets do not establish matching biology; '+(['cha-1','unc-17'].includes(pair[0].id)?'complete loss is lethal soon after hatching.':'check residual release and postsynaptic receptors.'))+'</p>';
+ const uniqueA=a.chem.lost-shared, uniqueB=b.chem.lost-shared;
+ const chart=document.createElement('div');
+ chart.innerHTML='<div id="overlap" aria-hidden="true">'+[uniqueA,shared,uniqueB].map(n=>'<i style="flex:'+n+'"></i>').join('')+'</div><p>'+(shared+diff?pair[0].id+' only · '+uniqueA+' / Shared · '+shared+' / '+pair[1].id+' only · '+uniqueB:'Neither set has quiet links. Check partial losses below.')+'</p>';
+ const contrast=document.createElement('button');
+ contrast.id='contrast';
+ contrast.textContent=diff?'Try a matching pair':'Try a contrasting pair';
+ contrast.onclick=()=>{ $('a').value='0'; $('b').value=diff?'1':'2';reset();$('a').focus(); };
+ chart.append(contrast);
+ $('verdict').after(chart);
+ const affected=new Map();
+ for (const [i,j] of worm.chem){
+   if (![a.effects[i],b.effects[i]].some(x=>x==='lost'||x==='partial')) continue;
+   if(!affected.has(i))affected.set(i,[]);
+   affected.get(i).push(j);
+ }
+ const names=[...worm.neurons.map(n=>n.name),...worm.muscles,...worm.others];
+ const labels={lost:'quiet',partial:'partial loss',none:'unaffected',borrows:'uptake only'};
+ const panel=document.createElement('section');
+ panel.innerHTML='<h2>Trace a connection</h2><label>Sender and outgoing link count<br><select id="sender"></select></label><p id="trace" aria-live="polite"></p><details><summary>Show all targets for this sender</summary><p id="targets"></p></details>';
+ $('result').append(panel);
+ const senders=[...affected.keys()].sort((i,j)=>Number(a.effects[i]===b.effects[i])-Number(a.effects[j]===b.effects[j])||affected.get(j).length-affected.get(i).length);
+ for(const i of senders)$('sender').add(new Option(names[i]+' · '+affected.get(i).length,i));
+ function trace(){
+   const i=Number($('sender').value),targets=affected.get(i).map(j=>names[j]);
+   const messengers=worm.neurons[i].nt.map(m=>joinNames([m.t])+(m.role==='makes'?'':' (uptake)')).join(', ');
+   $('trace').textContent=names[i]+' → '+targets[0]+'. Listed for '+names[i]+': '+messengers+'. '+pair.map((g,k)=>g.id+' → '+labels[[a,b][k].effects[i]]).join(' · ')+'. All '+targets.length+' of its outgoing links get the same result, because they share this sender.';
+   $('targets').textContent=targets.join(', ');
+ }
+ $('sender').onchange=trace;
+ if(senders.length)trace();else panel.hidden=true;
+ const heading=document.createElement('h2');
+ heading.textContent='Observed in worms';
+ $('result').append(heading);
+ for(const gene of pair){
+   const note=document.createElement('p');
+   note.textContent=(gene.real[0].text.startsWith(gene.id)?'':gene.id+' · ')+gene.real[0].text;
+   for(const key of gene.real[0].refs){
+     const ref=refs[key],link=document.createElement('a');
+     link.href=ref.url;link.textContent=ref.short;link.title=ref.title+' · '+ref.where;
+     note.append(' ',link,ref.where.includes('abstract')?' (abstract)':'');
+   }
+   $('result').append(note);
+ }
+});
+
+</script></body></html>
