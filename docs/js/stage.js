@@ -93,11 +93,11 @@ function buildElle(scene, env) {
   for (const side of [-1, 1]) part(ball, gloss('#ff5a3c', { roughness: 0.7, clearcoat: 0.1 }), [side * 63, -25, 62], [14, 9.5, 2.6]).rotation.y = side * 0.8;
   const arc = (r, sweep, turn, y, thick = 4) => {
     const g = new THREE.TorusGeometry(r, thick, 12, 32, sweep); g.rotateZ(turn);
-    const m = new THREE.Mesh(g, ink); m.position.set(0, y, 86); face.add(m); return m;
+    const m = new THREE.Mesh(g, ink); m.position.set(0, y, 95); face.add(m); return m;
   };
   const mouths = { smile: new THREE.Group(), frown: arc(16, 1.9, 0.62, -54),
-    flat: part(new THREE.CapsuleGeometry(3.6, 22, 6, 12).rotateZ(Math.PI / 2), ink, [0, -40, 86]),
-    small: part(ball, ink, [4, -41, 84], [7.5, 9, 6]), grit: new THREE.Group() };
+    flat: part(new THREE.CapsuleGeometry(3.6, 22, 6, 12).rotateZ(Math.PI / 2), ink, [0, -40, 95]),
+    small: part(ball, ink, [4, -41, 93], [7.5, 9, 6]), grit: new THREE.Group() };
   const grin = new THREE.Shape(); grin.moveTo(-25, 0); grin.quadraticCurveTo(0, -7, 25, 0); grin.bezierCurveTo(21, -30, -21, -30, -25, 0);
   const cut = new THREE.ExtrudeGeometry(grin, { depth: 5, bevelSize: 2.5, bevelThickness: 2.5, bevelSegments: 4, curveSegments: 20 });
   part(cut, gloss('#4a0d16'), [0, -29, 82], null, mouths.smile); part(ball, gloss('#ff6b74', { roughness: 0.45 }), [0, -46, 89], [12, 6, 3.4], mouths.smile);

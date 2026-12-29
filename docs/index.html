@@ -17,14 +17,14 @@
   <canvas id="elle" role="img" aria-label="Elle, a cartoon worm, standing in a lit dish of agar behind a box of switches"></canvas>
   <div class="words">
     <h1>One Gene Out</h1>
-    <p id="intro">302 mapped neurons of the worm <i>C.&nbsp;elegans</i>. Switch off one gene and see which messages stop.</p>
+    <p id="intro">302 mapped neurons of the worm <i>C.&nbsp;elegans</i>. See which messages stop when one gene breaks.</p>
     <p class="result" id="result" role="status">Loading the wiring map…</p>
   </div>
   <div class="perch" aria-hidden="true"></div>
   <p class="says"></p>
   <p class="cartoon">Elle is a cartoon, not data. Real worms have no eyes.</p>
   <fieldset class="genes" id="genes">
-    <legend>Switch off a gene</legend>
+    <legend>Flip a switch. Turn off one gene.</legend>
   </fieldset>
 </header>
 
@@ -34,7 +34,7 @@
       <h2>Her real wiring</h2>
       <div class="allele-bar" role="group" aria-label="How much of the gene still works">
         <label><input type="radio" name="allele" value="null" checked> Gene fully off</label>
-        <label><input type="radio" name="allele" value="hypomorph"> Gene mostly off (about 30% left, so only faint links fail)</label>
+        <label><input type="radio" name="allele" value="hypomorph"> Gene mostly off</label>
       </div>
       <details class="more"><summary>What counts as quiet?</summary><p class="note" id="note"></p></details>
     </div>
@@ -95,7 +95,7 @@
   <section class="analysis" id="analysis">
     <h2>Does losing a messenger break more routes than bad luck would?</h2>
     <p>A <dfn>route</dfn> here is a chain of up to three chemical connections from a sensory neuron (one that feels the world) to a motor neuron (one that drives muscles). For each messenger we cut the outputs of every neuron left with nothing to send, and counted the routes lost. Then we cut the same number of randomly chosen neurons, 10,000 times, in two ways: picked from anywhere, and <dfn>of the same kind</dfn>, which means matching the real set’s mix of neuron classes (sensory, interneuron, motor, pharynx) and roughly how many outputs each has. The question and the method were written down before any route was counted.</p>
-    <p class="verdict" id="verdict"></p>
+    <div class="cameo"><img src="img/elle.png" width="150" height="210" alt="" loading="lazy"><p class="verdict" id="verdict"></p></div>
     <div id="chart"></div>
     <p class="small">The <dfn>p value</dfn> is the share of random draws that broke at least as many routes as the real set. With several messengers tested, only p below <span id="bar"></span> is called clear.</p>
     <details>
@@ -141,7 +141,7 @@
 </main>
 <footer>
   <p><a href="twins.html">Try the specimen puzzle: name the missing gene from its wiring</a></p>
-  <p>Made by Aarav Nagar. Claude Code wrote the code, tests, text and video at Aarav Nagar’s request. Data belong to their authors; see the sources above.</p>
+  <p>Made by Aarav Nagar. Claude Code and OpenAI Codex wrote the code, tests and text, and Claude Code made the video, at Aarav Nagar’s request. Data belong to their authors; see the sources above.</p>
 </footer>
 <script type="module" src="js/app.js"></script>
 </body>

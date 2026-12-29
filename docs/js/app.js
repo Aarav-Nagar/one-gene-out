@@ -154,8 +154,8 @@ async function start() {
     const lose = gene.action === 'load' ? 'cannot properly send' : 'lose';
     const hyp = state.allele === 'hypomorph';
     if (hyp) {
-      out.replaceChildren('With partial-loss ', el('i', {}, gene.id), ` (~30% ${what} retained), `,
-        el('b', {}, `${fmt(k.chem.lost)} weak 1-slice/faint links fail`), ` while ${fmt(k.chem.partial)} stronger links keep reduced signal.`);
+      out.replaceChildren('With ', el('i', {}, gene.id), ` mostly off (about 30% of ${what} left), `,
+        el('b', {}, `${fmt(k.chem.lost)} faint connections fail`), ` and ${fmt(k.chem.partial)} stronger ones keep a weaker signal.`);
     } else if (k.chem.lost) {
       out.replaceChildren('Without ', el('i', {}, gene.id), `, ${plural(k.neurons.lost, 'neuron')} ${lose} their only known messenger. `,
         el('b', {}, `${fmt(k.chem.lost)} of ${fmt(k.chem.total)} chemical connections (${pct(k.chem.lost, k.chem.total)}) go quiet.`));

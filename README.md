@@ -48,5 +48,5 @@ Browser tests and steps to rebuild the data are in [DETAILS.md](DETAILS.md).
 
 - **Wiring:** Cook et al. 2019, from [WormWiring](https://wormwiring.org/pages/adjacency.html). It has no stated open license. The data belong to the authors, and we will remove them if they ask.
 - **Messengers:** [Wang et al. 2024](https://doi.org/10.7554/eLife.95402), CC BY 4.0. **Cell positions:** [OpenWorm c302](https://github.com/openworm/c302), MIT.
-- **AI help:** Claude Code wrote the code, tests, text and video at Aarav Nagar's request.
+- **AI help:** Claude Code and OpenAI Codex wrote the code, tests and text, and Claude Code made the video, at Aarav Nagar's request.
 - Our [MIT license](LICENSE) covers the code only, not the data. Font: Atkinson Hyperlegible Next, SIL OFL.

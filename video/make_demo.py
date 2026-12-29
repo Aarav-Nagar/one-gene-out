@@ -12,7 +12,7 @@ root = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root / 'test'))
 from shot import serve  # noqa: E402
 
-W, H, ZOOM = 1920, 1080, 1.3
+W, H, ZOOM = 1920, 1080, 1
 out = pathlib.Path(sys.argv[1]).resolve()
 tmp = pathlib.Path(tempfile.mkdtemp())
 
@@ -20,16 +20,17 @@ tmp = pathlib.Path(tempfile.mkdtemp())
 def scenes(page, do):
     """Each scene is a list of (caption, spoken text if different, action at the start of the sentence)."""
     return [
-        [("This is the wiring map of a tiny worm, C. elegans: 302 neurons.", "This is the wiring map of a tiny worm, C elegans. It has three hundred and two neurons.", None),
+        [("This is Elle. She stands in for a tiny real worm, C. elegans, with 302 mapped neurons.", "This is Elle. She stands in for a tiny real worm, C elegans, with three hundred and two mapped neurons.", None),
          ("Now switch off one gene: unc-25, which the worm needs to make GABA, a messenger.", "Now switch off one gene. Unc twenty five, which the worm needs to make gabba, a chemical messenger.", do.gene('unc-25'))],
         [("28 neurons lose their only known messenger.", None, None),
-         ("325 of 4,879 chemical connections go quiet. That is 6.7 percent.", "Three hundred and twenty five of four thousand eight hundred and seventy nine chemical connections go quiet. That is six point seven percent.", None),
-         ("Real mutants are shrinkers: back and belly muscles tighten at once. The drawing shows it.", "Real mutants are shrinkers. Back and belly muscles tighten at once. The drawing shows it.", None)],
-        [("Below is the head, where most neurons are packed. Barred circles have lost their messenger.", None, do.scroll('#headFig')),
+         ("Real mutants are shrinkers: back and belly muscles tighten at once. Elle acts it out.", "Real mutants are shrinkers. Back and belly muscles tighten at once. Elle acts it out.", None),
+         ("325 of 4,879 chemical connections go quiet. That is 6.7 percent.", "Three hundred and twenty five of four thousand eight hundred and seventy nine chemical connections go quiet. That is six point seven percent.", do.scroll('#wiring')),
+         ("Every pink cell has gone quiet. The neuron positions are real data.", None, None)],
+        [("Here is the head, where most neurons are packed. Barred circles have lost their messenger.", None, do.scroll('#headFig')),
          ("Direct electrical links, called gap junctions, are not changed by this model.", None, do.check('#gaps')),
          ("Click a neuron to inspect it. RMED made GABA, so now it has no known messenger.", "Click a neuron to inspect it. R M E D made gabba, so now it has no known messenger.", do.pick('RMED'))],
         [("A second gene shows where the map falls short: tph-1, needed to make serotonin.", "A second gene shows where the map falls short. T P H one, needed to make serotonin.", do.gene('tph-1')),
-         ("Only 21 wired connections go quiet. That is 0.4 percent.", "Only twenty one wired connections go quiet. That is zero point four percent.", None),
+         ("Only 21 wired connections go quiet. That is 0.4 percent.", "Only twenty one wired connections go quiet. That is zero point four percent.", do.scroll('#wiring')),
          ("Yet real mutants feed and lay eggs more slowly, and store much more fat.", None, None),
          ("Serotonin also drifts to cells with no synapse, and that route is not on this map.", None, None)],
         [("With tdc-1 off, the map predicts no quiet connection at all.", "With T D C one off, the map predicts no quiet connection at all.", do.gene('tdc-1')),
@@ -45,7 +46,7 @@ def scenes(page, do):
          ("Signals that drift between cells are missing. This is a teaching model, not medicine.", None, None)],
         [("Wiring: Cook and others, 2019. Messengers: Wang and others, 2024. Positions: OpenWorm.", "The wiring is from Cook and others. The messengers are from Wang and others. The positions are from Open Worm.", do.heading('Data')),
          ("The wiring data belong to their authors. Our open licence covers only our code.", None, do.heading('Who the wiring data belong to')),
-         ("Claude Code wrote the code, tests, text and this video at Aarav Nagar's request.", "Claude Code wrote the code, tests, text and this video, at Aarav Nagar's request.", do.top('unc-25')),
+         ("Claude Code and OpenAI Codex wrote the code and text. Claude Code made this video.", None, do.top('unc-25')),
          ("The voice is computer generated. One Gene Out: switch a gene off, then check the real worm.", "The voice is computer generated. One gene out. Switch a gene off, then check the real worm.", None)],
     ]
 
@@ -104,7 +105,7 @@ class Actions:
     def pick(self, name):
         def run():
             self.page.locator('#gaps').uncheck()
-            self.smooth(self.page.locator('#finder'))
+            self.smooth(self.page.locator('#headFig'))
             time.sleep(1)
             canvas = self.page.locator('#head')
             spot = self.page.evaluate(f"window.oneGeneOut.spot('{name}')")
@@ -123,7 +124,7 @@ OVERLAY = """zoom => {
   dispatchEvent(new Event('resize'));
   const cap = document.createElement('div'); cap.id = 'cap';
   cap.style.cssText = `position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:max-content;max-width:${1700 / zoom}px;
-    background:#17242b;color:#fff;font-size:22px;line-height:1.35;padding:9px 18px;text-align:center;z-index:9;pointer-events:none`;
+    background:#17242b;color:#fff;font-size:30px;line-height:1.35;padding:9px 18px;text-align:center;z-index:9;pointer-events:none`;
   const cur = document.createElement('div'); cur.id = 'cursor';
   cur.style.cssText = `position:fixed;display:none;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;
     border:3px solid #17242b;box-shadow:0 0 0 2px #fff;z-index:10;pointer-events:none;transition:left .6s,top .6s`;
@@ -146,7 +147,7 @@ def narrate(sentences):
 
 server, url = serve()
 with sync_playwright() as p:
-    browser = p.chromium.launch()
+    browser = p.chromium.launch(channel='chromium', args=['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'])
     context = browser.new_context(viewport={'width': W, 'height': H}, record_video_dir=str(tmp / 'v'),
                                   record_video_size={'width': W, 'height': H})
     page = context.new_page()
@@ -167,7 +168,7 @@ with sync_playwright() as p:
     page.goto(url)
     page.wait_for_selector('body[data-ready]')
     page.evaluate(OVERLAY, ZOOM)
-    page.locator(".genes label:has-text('none')").click()
+    page.locator(".genes label:has-text('all on')").click()
     page.evaluate('text => { document.getElementById("cap").textContent = text; }', flat[0][0])
     time.sleep(3)
     # A short magenta flash marks, in the recording itself, where the narration starts.

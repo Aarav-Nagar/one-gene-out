@@ -126,11 +126,11 @@ export function createWorm3D(canvas, data, { onPick }) {
     shader.vertexShader = GLSL + 'attribute vec3 iAt; attribute vec4 iTint; attribute float iOff; varying vec3 vTint; varying float vOff;\n' + shader.vertexShader
       .replace('#include <begin_vertex>', 'vTint = iTint.rgb; vOff = iOff; vec3 transformed = toWorld(iAt) + position * iTint.w;');
     shader.fragmentShader = 'varying vec3 vTint; varying float vOff; uniform float uTurned; uniform vec3 uGold;\n' + shader.fragmentShader
-      // A working cell is lit from inside. A quiet one goes dark and keeps only a colored edge.
+      // A working cell is lit from inside. A quiet one loses its light and turns a flat, solid color.
       .replace('#include <color_fragment>', `float quiet = vOff * uTurned; vec3 lit = mix(vTint, uGold, vOff * (1.0 - uTurned));
-        diffuseColor.rgb = mix(lit, vec3(0.04, 0.014, 0.04), quiet);`)
+        diffuseColor.rgb = mix(lit, vTint * 0.75, quiet);`)
       .replace('#include <emissivemap_fragment>', `float edge = pow(1.0 - clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0), 1.6);
-        totalEmissiveRadiance += mix(lit * 0.72, vTint * edge * 1.5, quiet);`);
+        totalEmissiveRadiance += mix(lit * 0.72, vTint * (0.38 + edge), quiet);`);
   };
   add(cellShape, cellSkin);
   const haloShape = new THREE.BufferGeometry();

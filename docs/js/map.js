@@ -425,8 +425,12 @@ export function createMap(canvas, data, { kind, onPick }) {
     }
     if (!whole) {
       ctx.font = '700 12px Atkinson, sans-serif'; ctx.fillStyle = '#3b4c53'; ctx.textBaseline = 'alphabetic';
-      if (vertical) { ctx.fillText('belly', 8, h - 8); ctx.fillText('back', w - 38, h - 8); ctx.fillText('nose ↑', 8, 16); }
-      else { ctx.fillText('back', w - 38, 16); ctx.fillText('belly', w - 38, h - 8); ctx.fillText('← nose', 8, 16); }
+      // The head runs on into the body here, so the drawing fades out instead of stopping at a hard edge.
+      const fade = vertical ? ctx.createLinearGradient(0, h - 64, 0, h) : ctx.createLinearGradient(w - 80, 0, w, 0);
+      fade.addColorStop(0, 'rgb(255 253 248 / 0)'); fade.addColorStop(1, '#fffdf8');
+      ctx.save(); ctx.fillStyle = fade; ctx.fillRect(0, 0, w, h); ctx.restore();
+      if (vertical) { ctx.fillText('belly', 14, h - 14); ctx.fillText('back', w - 42, h - 14); ctx.fillText('nose ↑', 14, 24); }
+      else { ctx.fillText('back', w - 44, 24); ctx.fillText('belly', w - 44, h - 14); ctx.fillText('← nose', 14, 24); }
       labels(ctx, effects, selected, partners);
     } else {
       // The part shown enlarged.

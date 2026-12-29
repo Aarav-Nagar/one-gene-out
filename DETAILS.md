@@ -124,7 +124,7 @@ and are not data. Where a browser has no 3D, the page shows the flat map instead
 
 ## AI disclosure
 
-Claude Code wrote the code, tests, text and video at Aarav Nagar's request.
+Claude Code and OpenAI Codex wrote the code, tests and text, and Claude Code made the video, at Aarav Nagar's request.
 
 ## Explain it yourself
 
