@@ -68,6 +68,7 @@ footer{margin-top:40px;padding-block:18px 36px;border-top:1px solid var(--rule);
 <button type="button" id="same" disabled>Same set</button><button type="button" id="different" disabled>Different sets</button></div>
 <div id="result"></div></section></main>
 <footer><p>How we count: a connection is quiet when its sending neuron loses every messenger listed for it, and partial when at least one messenger is left. Neurons that only take up a messenger are left out. Each directed connection counts once, whatever its number of synapses, and electrical links are not counted. These are model predictions for nine genes. The model tracks messenger loss and leaves out changes in development and behavior. A real specimen needs independent evidence.</p>
+<details><summary>Check the count yourself</summary><p>Compare <i>unc-25</i> and <i>unc-47</i>. Both remove GABA in this model. A sender that makes only GABA loses its messenger on every outgoing chemical link. A sender that also makes another messenger keeps that one, so those links count as partial. In the comparison, select a sender to see exactly which targets inherit its result.</p><p><a href="data/worm.json">Wiring and messengers JSON</a> · <a href="data/genes.json">Gene rules and observations JSON</a> · <a href="https://github.com/Aarav-Nagar/one-gene-out/blob/main/DETAILS.md#sources">Source versions and SHA-256 checksums</a></p></details>
 <p>Built with AI assistance. <a href="./">Open One Gene Out</a></p></footer>
 <script type="module">
 import {knockout,joinNames} from './js/model.js';
