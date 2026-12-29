@@ -69,6 +69,14 @@ test('knockout counts add up', () => {
   assert.equal(k.chem.lost, by);
 });
 
+test('partial-loss hypomorph model keeps multi-slice strong links partial and drops faint or 1-slice links', () => {
+  const full = knockout(data, ['da'], { allele: 'null' });
+  const hypo = knockout(data, ['da'], { allele: 'hypomorph' });
+  assert.ok(full.chem.lost > hypo.chem.lost, 'hypomorph must lose fewer links completely than full null');
+  assert.ok(hypo.chem.partial > full.chem.partial, 'hypomorph must shift strong dopamine links to partial');
+  assert.equal(hypo.chem.lost + hypo.chem.partial + hypo.chem.borrows, full.chem.lost + full.chem.partial + full.chem.borrows);
+});
+
 // A worm small enough to check by hand.
 function toy(types, edges, muscles = 0) {
   return { neurons: types.map(type => ({ type, nt: [] })), muscles: new Array(muscles).fill('m'), chem: edges.map(([a, b]) => [a, b, 1]), gap: [] };

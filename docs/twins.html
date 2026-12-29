@@ -54,7 +54,7 @@ footer{margin-top:40px;padding-block:18px 36px;border-top:1px solid var(--rule);
 @media(max-width:900px){.bench{grid-template-columns:minmax(0,1fr)}.specimen{position:static}}
 @media(max-width:620px){.grid{gap:8px}.card{padding:6px 7px}.card strong{font-size:1rem}.card span{font-size:.8rem;min-height:2.7em}button{padding:11px 12px}.specimen{padding:12px}}
 </style></head><body>
-<header><a href="./">One Gene Out</a><a href="#pair">Compare two genes</a></header>
+<header><a href="./">One Gene Out</a><a href="#pair">Compare two genes</a><a href="./">302-neuron map</a></header>
 <main><h1>Nine suspects. Name the missing gene, or say you can’t tell.</h1>
 <p class="lead">This is <i>C. elegans</i>, a roundworm about 1 mm long whose wiring has been mapped. In this simulation, one gene is missing. The model predicts which nerve connections might go quiet. Zero is a clue too. Cross out every suspect whose worm doesn’t match. If more than one is left, the honest answer is that you can’t tell yet.<br><span class="src">Real data: <a href="https://doi.org/10.1038/s41586-019-1352-7">wiring, Cook et al. 2019</a> · <a href="https://doi.org/10.7554/eLife.95402">messengers, Wang et al. 2024</a></span></p>
 <div class="bench"><div class="specimen"><h2 id="title">Case 1 of 9</h2><canvas id="unknown" height="120" role="img"></canvas>
@@ -64,8 +64,9 @@ footer{margin-top:40px;padding-block:18px 36px;border-top:1px solid var(--rule);
 <div class="answer"><div class="actions"><button type="button" id="answer"></button><button type="button" class="plain" id="nextCase">Next case</button></div>
 <div id="explanation" role="status"></div></div></div></div>
 <section id="pair"><h2>Compare two genes by hand</h2><p class="lead">Two genes can do different jobs and still silence the same connections. Predict whether the two sets match, then follow a single neuron through the worm’s wiring table.</p>
-<div class="pick"><label>Specimen A<br><select id="a"></select></label><label>Specimen B<br><select id="b"></select></label>
+<div class="pick"><label>Specimen A<br><select id="a"></select></label><label>Specimen B<br><select id="b"></select></label><label>Allele model<br><select id="allele"><option value="null">Complete null (0% left)</option><option value="hypomorph">Partial loss (~30% left)</option></select></label>
 <button type="button" id="same" disabled>Same set</button><button type="button" id="different" disabled>Different sets</button></div>
+<details class="small" style="margin-bottom:14px"><summary>Counting rule &amp; receptor caveat</summary><p>A connection is <strong>quiet</strong> when its sender loses every messenger listed for it, and <strong>partial</strong> when at least one messenger (or residual ~30% expression on multi-slice links in partial-loss mode) remains. Postsynaptic receptors that decide whether a signal excites or inhibits (e.g., GABA inhibiting body muscles via UNC-49 vs exciting gut muscles via EXP-1) are absent from this wiring table.</p></details>
 <div id="result"></div></section></main>
 <footer><p>How we count: a connection is quiet when its sending neuron loses every messenger listed for it, and partial when at least one messenger is left. Neurons that only take up a messenger are left out. Each directed connection counts once, whatever its number of synapses, and electrical links are not counted. These are model predictions for nine genes. The model tracks messenger loss and leaves out changes in development and behavior. A real specimen needs independent evidence.</p>
 <details><summary>Check the count yourself</summary><p>Compare <i>unc-25</i> and <i>unc-47</i>. Both remove GABA in this model. A sender that makes only GABA loses its messenger on every outgoing chemical link. A sender that also makes another messenger keeps that one, so those links count as partial. In the comparison, select a sender to see exactly which targets inherit its result.</p><p><a href="data/worm.json">Wiring and messengers JSON</a> · <a href="data/genes.json">Gene rules and observations JSON</a> · <a href="https://github.com/Aarav-Nagar/one-gene-out/blob/main/DETAILS.md#sources">Source versions and SHA-256 checksums</a></p></details>
@@ -167,6 +168,7 @@ for(const id of ['a','b']){
   genes.forEach((g,i)=>$(id).add(new Option(g.id,i)));
   $(id).onchange=reset;
 }
+$('allele').onchange=reset;
 $('b').selectedIndex=1;
 function reset(){
  const same=$('a').value===$('b').value;
@@ -175,12 +177,17 @@ function reset(){
 }
 reset();
 buttons.forEach((button,guess)=>button.onclick=()=>{
- const pair=[genes[$('a').value],genes[$('b').value]];
- const [a,b]=pair.map(g=>knockout(worm,g.removes));
- const shared=worm.chem.filter(([i])=>a.effects[i]==='lost'&&b.effects[i]==='lost').length;
+ const pair=[genes[$('a').value],genes[$('b').value]], allele=$('allele').value;
+ const [a,b]=pair.map(g=>knockout(worm,g.removes,{allele}));
+ const linkState=(res,g,i,w=2)=>{
+  const e=res.effects[i];
+  if(allele==='hypomorph'&&e==='partial'&&w<=1&&knockout(worm,g.removes,{allele:'null'}).effects[i]==='lost')return 'lost';
+  return e;
+ };
+ const shared=worm.chem.filter(([i,,w])=>linkState(a,pair[0],i,w)==='lost'&&linkState(b,pair[1],i,w)==='lost').length;
  const diff=a.chem.lost+b.chem.lost-2*shared;
  const row=(label,x,y)=>'<tr><th scope="row">'+label+'</th><td>'+x+'</td><td>'+y+'</td></tr>';
- $('result').innerHTML='<p id="verdict" role="status">'+(guess===Number(diff>0)?'Correct. ':'Check your prediction. ')+shared+' quiet links in common, '+diff+' differing out of '+worm.chem.length+'.</p><table><tr><th>Model</th><th>'+pair[0].id+'</th><th>'+pair[1].id+'</th></tr>'+row('Quiet links',a.chem.lost,b.chem.lost)+row('Partial losses',a.chem.partial,b.chem.partial)+row('Quiet only here',a.chem.lost-shared,b.chem.lost-shared)+row('Quiet to muscle',a.toMuscle.lost,b.toMuscle.lost)+'</table><p>'+pair.map(g=>g.id+' helps '+(g.action==='load'?'load into vesicles':'make')+' the following messenger(s): '+joinNames(g.removes)).join('. ')+'. '+(diff?'Try unc-25 against unc-47 as a control.':a.chem.partial!==b.chem.partial?'Same quiet set, different partial losses.':'Matching quiet sets do not establish matching biology.')+'</p>';
+ $('result').innerHTML='<p id="verdict" role="status">'+(guess===Number(diff>0)?'Correct. ':'Check your prediction. ')+shared+' quiet links in common, '+diff+' differing out of '+worm.chem.length+(allele==='hypomorph'?' (partial-loss mode: weak 1-slice or faint links fail)':'')+'.</p><table><tr><th>Model</th><th>'+pair[0].id+'</th><th>'+pair[1].id+'</th></tr>'+row('Quiet links',a.chem.lost,b.chem.lost)+row('Partial losses',a.chem.partial,b.chem.partial)+row('Quiet only here',a.chem.lost-shared,b.chem.lost-shared)+row('Quiet to muscle',a.toMuscle.lost,b.toMuscle.lost)+'</table><p>'+pair.map(g=>g.id+' helps '+(g.action==='load'?'load into vesicles':'make')+' the following messenger(s): '+joinNames(g.removes)).join('. ')+'. '+(diff?'Try unc-25 against unc-47 as a control.':a.chem.partial!==b.chem.partial?'Same quiet set, different partial losses.':'Matching quiet sets do not establish matching biology; '+(['cha-1','unc-17'].includes(pair[0].id)?'complete loss is lethal soon after hatching.':'check residual release and postsynaptic receptors.'))+'</p>';
  const uniqueA=a.chem.lost-shared, uniqueB=b.chem.lost-shared;
  const chart=document.createElement('div');
  chart.innerHTML='<div id="overlap" aria-hidden="true">'+[uniqueA,shared,uniqueB].map(n=>'<i style="flex:'+n+'"></i>').join('')+'</div><p>'+(shared+diff?pair[0].id+' only · '+uniqueA+' / Shared · '+shared+' / '+pair[1].id+' only · '+uniqueB:'Neither set has quiet links. Check partial losses below.')+'</p>';
