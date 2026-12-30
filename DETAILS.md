@@ -70,11 +70,18 @@ This is not stable for acetylcholine: it clears the bar when routes are limited 
 connections (p = 0.0039) and when neurons keeping a second messenger are cut too
 (p = 0.006), that is, in 2 of the 5 checks. All checks are on the page and in `docs/data/results.json`.
 
+## Later check against the microscopy table
+
+For each directed chemical pair in the corrected Cook SI 5 map, the build checks for a positive entry in the SI 2 hermaphrodite chemical table. Names are normalized for zero padding and case, with a guard against ambiguous labels. Of 3,701 scored pairs, 3,684 are in the full map. The 17 SI 2-only pairs stay out. This retains 310 of 956 body-wall muscle pairs. The paper's broader estimate of 45% extrapolation is a different statistic. A missing match could also reflect coverage or corrections.
+
+This check keeps the same messenger assignments, gene settings and SI 5 weight rule for partial loss. It changes only which pairs we count. The model predicts silence, the images show anatomy. The two tables come from the same study, so the smaller set cannot independently validate the model. The original route test and study plan are unchanged.
+
 ## Sources
 
 | Data | Used for | Version and licence | SHA-256 |
 |---|---|---|---|
 | [Cook et al. 2019](https://doi.org/10.1038/s41586-019-1352-7), [WormWiring](https://wormwiring.org/pages/adjacency.html) SI 5 | wiring | corrected July 2020. **No open licence is stated**; the page reads "Emmons Lab Copyright (c) 2020" | `1f4fdbf84746b69b49a8da0816f52787860ce349b638dce37924ba80f90c70c9` |
+| Cook et al. 2019, [WormWiring SI 2](https://wormwiring.org/si/SI%202%20Synapse%20adjacency%20matrices.xlsx) | microscopy-scored chemical pairs for the recount | no open licence stated | `ae59aa8b4bdf8f12c3bf14bfb19e71225c3db0dbe42d9155e1f0bdf796d8f2e0` |
 | Cook et al. 2019, WormWiring SI 4 | cell types | as above | `f5c524407e196ba8045cfb86fb996d41730e4b899a7c24b0c525a4d2ad0a7376` |
 | [Wang et al. 2024](https://doi.org/10.7554/eLife.95402), Supplementary file 2 | messengers | eLife v1 file, CC BY 4.0 | `ad5175b5e53748acf77c6dfff1b5efcf15ed4364091239bd2def0095544eb18c` |
 | [OpenWorm c302](https://github.com/openworm/c302) cell files (Virtual Worm positions) | positions | commit `d542a44`, MIT | all 302, in name order: `3ad1041eb9b79375b81f67c0a8701493f194c6f8a6f8caf3aebec30f0bdf708c` |
@@ -124,7 +131,7 @@ and are not data. Where a browser has no 3D, the page shows the flat map instead
 
 ## AI disclosure
 
-Claude Code and OpenAI Codex wrote the code, tests and text, and Claude Code made the video, at Aarav Nagar's request.
+Claude Code and OpenAI Codex wrote the code, tests, text and narrated demo at Aarav Nagar's request.
 
 ## Explain it yourself
 

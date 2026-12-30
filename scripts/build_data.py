@@ -98,8 +98,8 @@ def positions(raw, neurons):
     return out
 
 
-def matrix(raw, name, canon):
-    rows = sheet(raw, "cook_si5.xlsx", name)
+def matrix(raw, name, canon, book="cook_si5.xlsx"):
+    rows = sheet(raw, book, name)
     cols = rows[2]
     edges = {}
     for row in rows[3:]:
@@ -135,6 +135,13 @@ def main(raw=ROOT / "data" / "raw"):
     nodes = sorted(types) + muscles + others
     index = {n: i for i, n in enumerate(nodes)}
 
+    # SI 2 counts scored synapses. SI 5 uses size weights and includes estimates.
+    # Compare presence of a directed pair, never add or compare the two weights.
+    if len({n.casefold() for n in nodes}) != len(nodes):
+        raise ValueError("ambiguous case-insensitive cell labels")
+    folded = {n.casefold(): n for n in nodes}
+    scored = matrix(raw, "herm chem synapse adjacency",
+                    lambda n: folded[short(n).casefold()], "cook_si2.xlsx")
     data = {
         "neurons": [{"name": n, "type": types[n], "pos": pos[n], "nt": trans[n]} for n in sorted(types)],
         "muscles": muscles,
@@ -142,6 +149,9 @@ def main(raw=ROOT / "data" / "raw"):
         "chem": sorted([index[a], index[b], w] for (a, b), w in chem.items()),
         "gap": sorted([index[a], index[b], w] for (a, b), w in gap.items()),
     }
+    data["scored"] = [k for k, (a, b, _) in enumerate(data["chem"])
+                      if (nodes[a], nodes[b]) in scored]
+    print("SI 2 pairs", len(scored), "also in corrected SI 5", len(data["scored"]))
     out = ROOT / "docs" / "data" / "worm.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(data, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")

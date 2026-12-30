@@ -17,19 +17,20 @@
   <canvas id="elle" role="img" aria-label="Elle, a cartoon worm, standing in a lit dish of agar behind a box of switches"></canvas>
   <div class="words">
     <h1>One Gene Out</h1>
-    <p id="intro">302 neurons in one <i>C.&nbsp;elegans</i> worm. <a href="#wiring">Which switch quiets more links to muscle?</a></p>
+    <p id="intro">302 neurons in one <i>C.&nbsp;elegans</i> worm. <a href="#wiring">Which quiets more muscle links, unc-25 or eat-4?</a></p>
     <p class="result" id="result" role="status">Loading the wiring map…</p>
+    <a id="quickCompare" href="#wiring">Compare all links with links to muscle ↓</a>
   </div>
   <div class="perch" aria-hidden="true"></div>
   <p class="says"></p>
   <p class="cartoon">Elle is a cartoon, not data. Real worms have no eyes.</p>
-  <fieldset class="genes" id="genes">
+  <fieldset class="genes" id="genes" disabled>
     <legend>Flip a switch. Turn off one gene.</legend>
   </fieldset>
 </header>
 
 <main>
-  <section class="dark" id="wiring">
+  <section class="dark" id="wiring" inert>
     <div class="options">
       <h2>Her real wiring</h2>
       <div class="allele-bar" role="group" aria-label="How much of the gene still works">
@@ -46,6 +47,12 @@
           <button type="button" id="swap">Swap</button>
         </div>
         <p id="finding" role="status"></p>
+        <div id="pairBars" aria-hidden="true"></div>
+        <p id="recount" role="status"></p>
+        <details class="more" id="recountNote"><summary>How I checked the map</summary>
+          <p class="note">I kept each directed connection in the full map (Cook et al., corrected SI 5) that also appears in the authors’ <a href="https://wormwiring.org/pages/adjacency.html">electron microscopy table (SI 2)</a>. I counted each pair once, keeping the same model of messenger loss. We can see a connection in an image. Whether it goes quiet is still a prediction.</p>
+          <p class="note">The tables overlap on 3,684 of 4,879 pairs, including 310 of 956 to body-wall muscle. Missing pairs may reflect coverage or corrections. The authors’ 45% refers to extrapolation across their wider neuron-to-muscle set. This smaller sample is uneven and comes from the same study.</p>
+        </details>
       </div>
     </div>
       <figure class="view" id="wholeFig">
@@ -151,7 +158,7 @@
 </main>
 <footer>
   <p><a href="twins.html">Try the specimen puzzle: name the missing gene from its wiring</a></p>
-  <p>Made by Aarav Nagar. Claude Code and OpenAI Codex wrote the code, tests and text, and Claude Code made the video, at Aarav Nagar’s request. Data belong to their authors; see the sources above.</p>
+  <p>Made by Aarav Nagar. Claude Code and OpenAI Codex wrote the code, tests, text and narrated demo at Aarav Nagar’s request. Data belong to their authors; see the sources above.</p>
 </footer>
 <script type="module" src="js/app.js"></script>
 </body>

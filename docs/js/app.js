@@ -1,6 +1,6 @@
 import { drawing } from './drawings.js';
 import { createMap } from './map.js';
-import { joinNames, knockout, PATHWAY_NAMES, wiringOverlay } from './model.js';
+import { joinNames, knockout, PATHWAY_NAMES, scoredCounts, wiringOverlay } from './model.js';
 
 const $ = id => document.getElementById(id);
 const fmt = n => n.toLocaleString('en-US');
@@ -78,12 +78,14 @@ async function start() {
   let other = genes.genes.find(g => g.id === 'eat-4');
   for (const g of genes.genes) $('otherGene').add(new Option(g.id, g.id));
   $('otherGene').onchange = () => {
+    if (!state.k) return;
     other = genes.genes.find(g => g.id === $('otherGene').value);
     compare();
   };
-  $('swap').onclick = () => { if (state.selected != null) select(null); choose(other); };
+  $('swap').onclick = () => { if (!state.k) return; if (state.selected != null) select(null); choose(other); };
   for (const [id, key] of [['everyLink', 'chem'], ['muscleLinks', 'toMuscle']]) {
     $(id).onclick = () => {
+      if (!state.k || $('comparison').hidden) return;
       target = key;
       if (state.selected != null) select(null);
       compare();
@@ -95,6 +97,9 @@ async function start() {
     const { gene, k, allele } = state;
     const hidden = !gene || (quizMode && !guessAnswer);
     $('comparison').hidden = hidden;
+    $('quickCompare').hidden = hidden;
+    $('intro').querySelector('a').textContent = hidden ? 'Explore the wiring map.' :
+      'Which quiets more muscle links, ' + gene.id + ' or ' + other.id + '?';
     const scope = hidden ? 'chem' : target;
     state.overlay = wiringOverlay(data, k, scope);
     chips(k[scope], scope);
@@ -117,6 +122,23 @@ async function start() {
     $('finding').replaceChildren(
       el('b', {}, ...prose(`${gene.id} ${fmt(a)} vs ${other.id} ${fmt(b)}`)),
       ` quiet out of ${fmt(k[scope].total)} ${landing}. `, ...prose(result + change));
+    const bar = (name, n) => el('div', {}, el('i', {}, name),
+      el('span', { style: '--fill:' + (100 * n / Math.max(a, b, 1)) + '%' }), el('b', {}, fmt(n)));
+    $('pairBars').replaceChildren(bar(gene.id, a), bar(other.id, b));
+    const scoredA = scoredCounts(data, k), scoredB = scoredCounts(data, ref);
+    const x = scoredA[scope], y = scoredB[scope];
+    const keptFlip = (scoredA.chem.lost - scoredB.chem.lost) *
+      (scoredA.toMuscle.lost - scoredB.toMuscle.lost) < 0;
+    const caveat = muscle ? 'Cook et al. estimated 45% of neuron-to-muscle links across their study. ' : '';
+    const verdict = muscle && flip ?
+      (keptFlip ? 'The reversal holds.' : 'The reversal disappears.') :
+      (x.lost === y.lost ? 'The smaller set ties.' :
+        (a === b ? 'The tie breaks.' : Math.sign(x.lost - y.lost) === Math.sign(a - b) ? 'Same leader.' : 'The lead changes.'));
+    $('recount').replaceChildren(...prose(caveat + 'Keep only the ' + fmt(x.total) +
+      ' pairs also seen under the microscope. The model gives ' +
+      gene.id + ' ' + fmt(x.lost) + ' vs ' + other.id + ' ' + fmt(y.lost) + '. '), el('b', {}, verdict));
+    if (muscle && allele === 'null') $('recount').append(...prose(
+      ' Across all nine switches, cha-1 and unc-17 tie for the most muscle links at 652 each. Both affect acetylcholine.'));
     $('whole').setAttribute('aria-label', `Showing ${gene.id}. ${$('finding').textContent}`);
   }
 
@@ -457,6 +479,8 @@ async function start() {
   choose(genes.genes[0]);
   // Where a neuron is drawn in the head view; the browser test clicks it.
   window.oneGeneOut = { spot: name => maps[0].position(byName.get(name)), solid, stage };
+  picker.disabled = false;
+  $('wiring').inert = false;
   document.body.dataset.ready = 'true';
 }
 

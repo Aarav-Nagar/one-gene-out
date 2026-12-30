@@ -20,33 +20,33 @@ tmp = pathlib.Path(tempfile.mkdtemp())
 def scenes(page, do):
     """Each scene is a list of (caption, spoken text if different, action at the start of the sentence)."""
     return [
-        [("This is Elle. She stands in for a tiny real worm, C. elegans, with 302 mapped neurons.", "This is Elle. She stands in for a tiny real worm, C elegans, with three hundred and two mapped neurons.", None),
-         ("Now switch off one gene: unc-25, which the worm needs to make GABA, a messenger.", "Now switch off one gene. Unc twenty five, which the worm needs to make gabba, a chemical messenger.", do.gene('unc-25'))],
-        [("28 neurons lose their only known messenger.", None, None),
-         ("Real mutants are shrinkers: back and belly muscles tighten at once. Elle acts it out.", "Real mutants are shrinkers. Back and belly muscles tighten at once. Elle acts it out.", None),
-         ("325 of 4,879 chemical connections go quiet. That is 6.7 percent.", "Three hundred and twenty five of four thousand eight hundred and seventy nine chemical connections go quiet. That is six point seven percent.", do.scroll('#wiring')),
-         ("Every pink cell has gone quiet. The neuron positions are real data.", None, None)],
+        [("Which quiets more muscle links, unc-25 or eat-4?", "Which quiets more muscle links, Unc twenty five or Eat four?", None),
+         ("Meet Elle. This cartoon stands in for a tiny worm with 302 mapped neurons.", "Meet Elle. This cartoon stands in for a tiny worm with three hundred and two mapped neurons.", None),
+         ("Here unc-25 is off. That removes a messenger called GABA.", "Here Unc twenty five is off. That removes a messenger called gabba.", do.gene('unc-25'))],
+        [("Start with the whole map.", None, do.scroll('#wiring')),
+         ("The model predicts 1,032 quiet links for eat-4 and just 325 for unc-25.", "The model predicts one thousand and thirty two quiet links for Eat four, and just three hundred and twenty five for Unc twenty five.", None),
+         ("Now count only the links to body-wall muscle. Watch the bars.", None, do.press('#muscleLinks', 'unc-25 43 vs eat-4 25')),
+         ("The order flips. Now unc-25 leads, 145 to 28.", "The order flips. Now Unc twenty five leads, a hundred and forty five to twenty eight.", None),
+         ("Real unc-25 worms shrink when their back and belly muscles tighten together.", "Real Unc twenty five worms shrink when their back and belly muscles tighten together.", do.scroll('#real')),
+         ("The counts point us to muscle. They cannot tell us how it moves.", None, do.scroll('#wiring')),
+         ("Some wiring is estimated. Could that alone explain the flip?", None, None),
+         ("Keep only pairs the researchers also saw under a microscope.", None, do.press('#recountNote summary', 'The reversal holds.')),
+         ("The gap shrinks to 43 versus 25. The same gene still leads.", "The gap shrinks to forty three versus twenty five. The same gene still leads.", None),
+         ("Those images show connections. Silence is still a prediction.", None, do.press('#everyLink', 'unc-25 182 vs eat-4 906'))],
         [("Here is the head, where most neurons are packed. Barred circles have lost their messenger.", None, do.scroll('#headFig')),
          ("Direct electrical links, called gap junctions, are not changed by this model.", None, do.check('#gaps')),
          ("Click a neuron to inspect it. RMED made GABA, so now it has no known messenger.", "Click a neuron to inspect it. R M E D made gabba, so now it has no known messenger.", do.pick('RMED'))],
-        [("A second gene shows where the map falls short: tph-1, needed to make serotonin.", "A second gene shows where the map falls short. T P H one, needed to make serotonin.", do.gene('tph-1')),
-         ("Only 21 wired connections go quiet. That is 0.4 percent.", "Only twenty one wired connections go quiet. That is zero point four percent.", do.scroll('#wiring')),
-         ("Yet real mutants feed and lay eggs more slowly, and store much more fat.", None, None),
-         ("Serotonin also drifts to cells with no synapse, and that route is not on this map.", None, None)],
-        [("With tdc-1 off, the map predicts no quiet connection at all.", "With T D C one off, the map predicts no quiet connection at all.", do.gene('tdc-1')),
-         ("But real mutants have trouble stopping their head swings when touched at the front.", None, None)],
-        [("We asked one question and wrote the plan down before counting.", None, do.scroll('#analysis')),
-         ("Does losing a messenger break more sensory-to-motor routes than losing random neurons of the same kind?", None, None),
-         ("We compared each messenger with 10,000 random draws.", "We compared each messenger with ten thousand random draws.", do.scroll('#chart')),
-         ("There is no clear evidence that any messenger breaks more.", None, None),
-         ("Glutamate beats neurons picked from anywhere, but not neurons of its own kind.", None, None),
-         ("It is not rock solid: acetylcholine clears the bar in 2 of 5 other checks.", "It is not rock solid. Acetylcholine clears the bar in two of five other checks.", None)],
-        [("The limits matter. A wiring map is not activity.", None, do.heading('Limits')),
-         ("It does not say whether a signal excites or inhibits, and some connections are estimates.", None, None),
-         ("Signals that drift between cells are missing. This is a teaching model, not medicine.", None, None)],
+        [("Here is where this model fails. With tdc-1 off, it predicts zero quiet connections.", "Here is where this model fails. With T D C one off, it predicts zero quiet connections.", do.gene('tdc-1')),
+         ("Yet real mutants have trouble stopping their head swings when touched at the front.", None, do.scroll('#real')),
+         ("The map misses chemicals that drift between cells. It also leaves out signal strength and timing.", None, None)],
+        [("One last question. Does losing one messenger damage short routes more than chance would?", None, do.scroll('#analysis')),
+         ("We wrote down the test first. Then we compared each loss to 10,000 sets of similar neurons.", "We wrote down the test first. Then we compared each loss to ten thousand sets of similar neurons.", do.scroll('#chart')),
+         ("No messenger clearly broke more routes in the main test. Changing the rules sometimes changed that answer.", None, None)],
+        [("The map comes from very few worms. Even the microscope check uses the same study.", None, do.heading('Limits')),
+         ("A connection on a map still needs an experiment.", None, None)],
         [("Wiring: Cook and others, 2019. Messengers: Wang and others, 2024. Positions: OpenWorm.", "The wiring is from Cook and others. The messengers are from Wang and others. The positions are from Open Worm.", do.heading('Data')),
-         ("The wiring data belong to their authors. Our open licence covers only our code.", None, do.heading('Who the wiring data belong to')),
-         ("Claude Code and OpenAI Codex wrote the code and text. Claude Code made this video.", None, do.top('unc-25')),
+         ("Only our own code carries our licence.", None, do.heading('Who the wiring data belong to')),
+         ("Claude Code and OpenAI Codex helped write the code, text and video.", None, do.top('unc-25')),
          ("The voice is computer generated. One Gene Out: switch a gene off, then check the real worm.", "The voice is computer generated. One gene out. Switch a gene off, then check the real worm.", None)],
     ]
 
@@ -94,6 +94,15 @@ class Actions:
 
     def heading(self, text):
         return lambda: self.smooth(self.page.locator('#how h3', has_text=re.compile(f'^{text}$')))
+
+    def press(self, selector, expected):
+        def run():
+            button = self.page.locator(selector)
+            self.move(button)
+            button.click()
+            assert expected in self.page.locator('#recount').inner_text()
+            self.page.evaluate('document.getElementById("cursor").style.display = "none"')
+        return run
 
     def check(self, selector):
         def run():
@@ -198,6 +207,16 @@ print('starts', [(i, round(t, 2), flat[i][0][:28]) for i, t in enumerate(starts)
 import imageio_ffmpeg
 
 ff = imageio_ffmpeg.get_ffmpeg_exe()
+# Keep a timed transcript alongside the burned-in captions for accessible re-use.
+def stamp(seconds):
+    minutes, ms = divmod(round(seconds * 1000), 60000)
+    return f"00:{minutes:02}:{ms // 1000:02}.{ms % 1000:03}"
+
+out.parent.mkdir(parents=True, exist_ok=True)
+out.with_suffix('.vtt').write_text("WEBVTT\n\n" + "".join(
+    f"{stamp(start)} --> {stamp(end)}\n{caption}\n\n"
+    for start, end, (caption, _, _) in zip(starts, starts[1:] + [elapsed], flat)
+), encoding='utf-8')
 # Put each sentence exactly where its caption appeared.
 inputs = [part for i in range(len(flat)) for part in ('-i', str(tmp / f'{i}.wav'))]
 mix = ''.join(f'[{i}]adelay={int(starts[i] * 1000)}:all=1[a{i}];' for i in range(len(flat)))

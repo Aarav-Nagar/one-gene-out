@@ -89,6 +89,17 @@ button.link:active { transform: none; }
 .options h2 { margin: 0; font-size: clamp(1.7rem, 3vw, 2.6rem); letter-spacing: -.035em; color: #ffe9c2; }
 .options .allele-bar { margin: 0; }
 #intro a { color: inherit; }
+.words a { pointer-events: auto; }
+#quickCompare { display: none; }
+#pairBars { display: grid; gap: 3px; max-width: 32rem; margin: 9px 0; font-variant-numeric: tabular-nums; }
+#pairBars div { display: grid; grid-template-columns: 4.5em 1fr 3.4em; align-items: center; gap: 10px; }
+#pairBars span { background: #284246; border-radius: 2px; }
+#pairBars span::before { content: ""; display: block; width: var(--fill); height: .64em; border-radius: 2px; background: #ff94bc; }
+#pairBars div + div span::before { background: #8edccf; }
+#pairBars b { text-align: right; }
+#recount { max-width: 76ch; margin: 0 0 4px; line-height: 1.4; color: #ffe9c2; }
+#recountNote { max-width: 76ch; margin: 0; }
+#recountNote .note { margin: 6px 0; }
 #comparison { width: 100%; margin-top: 10px; }
 .compare-tools, .compare-tools > span { display: flex; flex-wrap: wrap; align-items: center; }
 .compare-tools { column-gap: 14px; row-gap: 8px; }
@@ -241,6 +252,7 @@ footer { padding-block: 32px 32px; color: var(--soft); font-size: 0.9rem; }
   .genes label { height: 102px; }
   .genes label > span { min-height: 36px; }
   .genes b { font-size: .9rem; } .genes small { font-size: .66rem; letter-spacing: -.01em; }
+  #quickCompare:not([hidden]) { display: inline-block; color: #a4e4dc; padding: 6px 0; font-size: .97rem; }
   #intro { font-size: 1rem; color: var(--soft); margin: 0 0 14px; max-width: none; }
   #head { height: 480px; }
   #whole { height: 400px; }

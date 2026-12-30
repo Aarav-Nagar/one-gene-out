@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { compare, cutSet, knockout, mulberry32, neuronEffect, routeCounter, wiringOverlay } from '../docs/js/model.js';
+import { compare, cutSet, knockout, mulberry32, neuronEffect, routeCounter, scoredCounts, wiringOverlay } from '../docs/js/model.js';
 
 const read = name => JSON.parse(readFileSync(new URL(`../docs/data/${name}.json`, import.meta.url), 'utf8'));
 const data = read('worm');
@@ -9,6 +9,22 @@ const results = read('results');
 const genes = read('genes');
 const byName = Object.fromEntries(data.neurons.map((n, i) => [n.name, i]));
 const makers = t => data.neurons.filter(n => n.nt.some(m => m.t === t && m.role === 'makes')).map(n => n.name);
+
+test('limited to directed pairs also found in Cook SI 2, the reversal survives', () => {
+  const subset = (t, allele = 'null') => scoredCounts(data, knockout(data, [t], { allele }));
+  assert.equal(new Set(data.scored).size, 3684);
+  assert.ok(data.scored.every((n, i) => Number.isInteger(n) && n >= 0 &&
+    n < data.chem.length && (!i || n > data.scored[i - 1])));
+  assert.deepEqual(subset('gaba'), { chem: { total: 3684, lost: 182 }, toMuscle: { total: 310, lost: 43 } });
+  assert.deepEqual(subset('glu'), { chem: { total: 3684, lost: 906 }, toMuscle: { total: 310, lost: 25 } });
+  assert.equal(subset('gaba', 'hypomorph').toMuscle.lost, 3);
+  assert.equal(subset('glu', 'hypomorph').toMuscle.lost, 2);
+  for (const gene of genes.genes) for (const allele of ['null', 'hypomorph']) {
+    const result = knockout(data, gene.removes, { allele });
+    const check = scoredCounts(data, result);
+    for (const key of ['chem', 'toMuscle']) assert.ok(check[key].lost <= result[key].lost);
+  }
+});
 
 test('counts match Cook et al. 2019', () => {
   assert.equal(data.neurons.length, 302);
@@ -59,6 +75,15 @@ test('each listed gene has sources that exist', () => {
     for (const id of [...gene.gapRefs, ...gene.real.flatMap(r => r.refs)]) assert.ok(genes.refs[id]?.url, `${gene.id}: ${id}`);
     assert.ok(results.systems[gene.analysis], gene.id);
   }
+});
+
+test('the two-gene example is distinct from the joint muscle leaders', () => {
+  const all = genes.genes.map(gene => {
+    const k = knockout(data, gene.removes);
+    return [gene.id, k.toMuscle.lost, scoredCounts(data, k).toMuscle.lost];
+  });
+  assert.equal(all.length, 9);
+  assert.deepEqual(all.filter(row => row[1] >= 652).sort(), [['cha-1', 652, 175], ['unc-17', 652, 175]]);
 });
 
 test('knockout counts add up', () => {

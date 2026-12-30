@@ -14,6 +14,10 @@ RAW = pathlib.Path(__file__).resolve().parent.parent / "data" / "raw"
 C302 = "d542a44bf2662f79e0ad23342a959a181a920877"
 
 FILES = {
+    "cook_si2.xlsx": (
+        "https://wormwiring.org/si/" + urllib.parse.quote("SI 2 Synapse adjacency matrices.xlsx"),
+        "ae59aa8b4bdf8f12c3bf14bfb19e71225c3db0dbe42d9155e1f0bdf796d8f2e0",
+    ),
     "cook_si5.xlsx": (
         "https://wormwiring.org/si/" + urllib.parse.quote("SI 5 Connectome adjacency matrices, corrected July 2020.xlsx"),
         "1f4fdbf84746b69b49a8da0816f52787860ce349b638dce37924ba80f90c70c9",

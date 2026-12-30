@@ -52,6 +52,24 @@ export function knockout(data, removed, { allele = 'null', minSynapses = 1 } = {
   return { effects, links, neurons, chem, toNeuron, toMuscle, toOther, gapTotal: data.gap.length, allele };
 }
 
+/** Post-hoc check. Keep the original loss rule and count only SI 5 pairs
+ * also scored on electron micrographs in SI 2. Missing is not evidence of absence. */
+export function scoredCounts(data, result) {
+  const all = { total: 0, lost: 0 }, muscle = { total: 0, lost: 0 };
+  const start = data.neurons.length, end = start + data.muscles.length;
+  for (const index of data.scored) {
+    const [, to] = data.chem[index];
+    const lost = Number(result.links[index] === 'lost');
+    all.total++;
+    all.lost += lost;
+    if (to >= start && to < end) {
+      muscle.total++;
+      muscle.lost += lost;
+    }
+  }
+  return { chem: all, toMuscle: muscle };
+}
+
 /** Only the overlay changes when focusing on direct muscle connections.
  * The full experiment remains available to the table and neuron inspector. */
 export function wiringOverlay(data, result, target) {
