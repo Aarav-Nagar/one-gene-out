@@ -343,9 +343,9 @@ export function createStage(hero, genes) {
     speak();
     if (still) return;
     const time = performance.now(), took = stamp ? time - stamp : 0; stamp = time;
-    if (took > 3000) return;
-    // Ten slow frames mean fewer pixels; a machine that still can't keep up gets a still picture.
-    slow = took > 60 ? slow + 1 : Math.max(0, slow - 2);
+    if (document.hidden) return;
+    // Reduce detail after sustained misses. A quarter-second stall costs three frames.
+    slow = took > 60 ? slow + (took > 280 ? 3 : 1) : Math.max(0, slow - 2);
     if (slow < 10) return;
     slow = 0;
     if (sharp <= 0.75) { tired = took > 180; if (tired) draw(clock); } else { sharp = took > 300 ? 0.75 : Math.max(0.75, sharp * 0.75); stale = true; }
@@ -370,7 +370,7 @@ export function createStage(hero, genes) {
 
   let was = null;
   return {
-    draw, resting,
+    draw, resting, rest() { tired = true; },
     show(gene, guessing, clock) {
       const key = `${gene}${guessing}`;
       if (key === was) return;

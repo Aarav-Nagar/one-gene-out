@@ -1,6 +1,6 @@
 import { drawing } from './drawings.js';
 import { createMap } from './map.js';
-import { joinNames, knockout, PATHWAY_NAMES } from './model.js';
+import { joinNames, knockout, PATHWAY_NAMES, wiringOverlay } from './model.js';
 
 const $ = id => document.getElementById(id);
 const fmt = n => n.toLocaleString('en-US');
@@ -43,7 +43,7 @@ async function start() {
   const solid = await import('./worm3d.js').then(m => m.createWorm3D($('whole'), data, { onPick: select })).catch(() => null);
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   // Nothing moves if the reader asked for that, or if the computer can't keep up.
-  const resting = () => calm.matches || !!(solid?.resting() && stage?.resting());
+  const resting = () => calm.matches || !!(solid?.resting() && (!stage || stage.resting()));
   document.body.classList.toggle('flat', !solid);
   const maps = [
     createMap($('head'), data, { kind: 'head', onPick: select }),
@@ -74,6 +74,51 @@ async function start() {
   const PLATES = { 'cha-1': 'ACh', 'unc-17': 'ACh', 'tdc-1': 'tyramine' };
   let quizMode = false;
   let guessAnswer = null;
+  let target = 'chem';
+  let other = genes.genes.find(g => g.id === 'eat-4');
+  for (const g of genes.genes) $('otherGene').add(new Option(g.id, g.id));
+  $('otherGene').onchange = () => {
+    other = genes.genes.find(g => g.id === $('otherGene').value);
+    compare();
+  };
+  $('swap').onclick = () => { if (state.selected != null) select(null); choose(other); };
+  for (const [id, key] of [['everyLink', 'chem'], ['muscleLinks', 'toMuscle']]) {
+    $(id).onclick = () => {
+      target = key;
+      if (state.selected != null) select(null);
+      compare();
+      animate();
+    };
+  }
+
+  function compare() {
+    const { gene, k, allele } = state;
+    const hidden = !gene || (quizMode && !guessAnswer);
+    $('comparison').hidden = hidden;
+    const scope = hidden ? 'chem' : target;
+    state.overlay = wiringOverlay(data, k, scope);
+    chips(k[scope], scope);
+    if (hidden) return;
+    const muscle = scope === 'toMuscle';
+    $('everyLink').setAttribute('aria-pressed', !muscle);
+    $('muscleLinks').setAttribute('aria-pressed', muscle);
+    $('activeGene').textContent = gene.id;
+    $('otherGene').value = other.id;
+    for (const option of $('otherGene').options) option.disabled = option.value === gene.id;
+    $('swap').textContent = 'Show ' + other.id;
+    const ref = knockout(data, other.removes, { allele });
+    const a = k[scope].lost, b = ref[scope].lost;
+    const delta = k.chem.lost - ref.chem.lost;
+    const flip = delta * (k.toMuscle.lost - ref.toMuscle.lost) < 0;
+    const landing = muscle ? 'links to muscle' : 'chemical links';
+    const result = a === b ? 'Same count.' : (a > b ? gene.id : other.id) + ' silences more.';
+    const change = flip ? (muscle ? ' Counting all links reverses the result.' : ' Try counting only links to muscle.') :
+      (a === b ? ' Compare the published behaviors below.' : ' Counts alone can’t predict behavior.');
+    $('finding').replaceChildren(
+      el('b', {}, ...prose(`${gene.id} ${fmt(a)} vs ${other.id} ${fmt(b)}`)),
+      ` quiet out of ${fmt(k[scope].total)} ${landing}. `, ...prose(result + change));
+    $('whole').setAttribute('aria-label', `Showing ${gene.id}. ${$('finding').textContent}`);
+  }
 
   function guessBucket(k) {
     const pctVal = (k.chem.lost / k.chem.total) * 100;
@@ -93,7 +138,7 @@ async function start() {
   const stage = solid && await import('./stage.js').then(m => m.createStage($('hero'), picker)).catch(() => null);
   document.body.classList.toggle('staged', !!stage);
 
-  let frame = 0, pulseBegan = 0, settled = false;
+  let frame = 0, pulseBegan = 0;
   function animate() {
     cancelAnimationFrame(frame);
     const rest = () => { state.progress = 1; redraw(); };
@@ -106,9 +151,13 @@ async function start() {
       state.clock = now * 0.001;
       maps[0].draw(state);
       stage?.draw(state.clock);
-      // A worm that has come to rest is drawn once more, then left alone.
-      if (!solid?.resting() || !settled || t < 1) maps[1].draw(state);
-      settled = t === 1 && !!solid?.resting();
+      maps[1].draw(state);
+      // Both views share the graphics device. Once one has failed its low-detail
+      // trial, keep both interactive but only draw them on input or resize.
+      if (!calm.matches && (stage?.resting() || solid?.resting())) {
+        solid?.rest();
+        stage?.rest();
+      }
       frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);
@@ -122,6 +171,7 @@ async function start() {
   });
 
   function choose(gene) {
+    if (gene && gene === other) other = state.gene || genes.genes.find(g => g !== gene);
     state.gene = gene;
     guessAnswer = null;
     const k = knockout(data, gene ? gene.removes : [], { allele: state.allele });
@@ -129,7 +179,6 @@ async function start() {
     state.effects = k.effects;
     picker.querySelector(`input[value="${gene ? gene.id : 'none'}"]`).checked = true;
     sentence();
-    chips();
     genePanel();
     if (state.selected != null) neuronPanel();
     if ($('tableBox').open) table();
@@ -139,6 +188,8 @@ async function start() {
   // The finding, said first and plainly; everything else goes in the small print under it.
   function sentence() {
     const { gene, k } = state;
+    $('whole').setAttribute('aria-label', 'The whole worm and its wiring. Explore all neurons in the table below.');
+    compare();
     const out = $('result'), note = $('note');
     if (!gene) {
       out.replaceChildren('A normal worm: every neuron has its messengers.');
@@ -154,8 +205,8 @@ async function start() {
     const lose = gene.action === 'load' ? 'cannot properly send' : 'lose';
     const hyp = state.allele === 'hypomorph';
     if (hyp) {
-      out.replaceChildren('With ', el('i', {}, gene.id), ` mostly off (about 30% of ${what} left), `,
-        el('b', {}, `${fmt(k.chem.lost)} faint connections fail`), ` and ${fmt(k.chem.partial)} stronger ones keep a weaker signal.`);
+      out.replaceChildren('With ', el('i', {}, gene.id), ' mostly off in this model, ',
+        el('b', {}, `${fmt(k.chem.lost)} connections go quiet`), ` and ${fmt(k.chem.partial)} keep some signal.`);
     } else if (k.chem.lost) {
       out.replaceChildren('Without ', el('i', {}, gene.id), `, ${plural(k.neurons.lost, 'neuron')} ${lose} their only known messenger. `,
         el('b', {}, `${fmt(k.chem.lost)} of ${fmt(k.chem.total)} chemical connections (${pct(k.chem.lost, k.chem.total)}) go quiet.`));
@@ -170,22 +221,24 @@ async function start() {
     if (!hyp && gene.id === 'cat-2') {
       notes.push('Residual dopamine note: published cat-2 mutants can retain ~30–40% of normal dopamine (try the partial-loss toggle above).');
     }
-    if (k.neurons.partial) {
+    if (hyp) {
+      notes.push('This is a what-if rule. Where no other messenger remains, links go quiet if the marker is faint or the link spans one slice. Other affected links keep some signal. We did not measure how much remains.');
+    } else if (k.neurons.partial) {
       notes.push(`${plural(k.neurons.partial, 'neuron')} ${k.neurons.partial === 1 ? 'loses' : 'lose'} ${what} but ${k.neurons.partial === 1 ? 'keeps' : 'keep'} another messenger (${plural(k.chem.partial, 'connection')}).`);
     }
     if (k.neurons.borrows) {
       notes.push(`${plural(k.neurons.borrows, 'neuron')} that only ${k.neurons.borrows === 1 ? 'borrows' : 'borrow'} ${what} from elsewhere ${k.neurons.borrows === 1 ? 'is' : 'are'} not counted above (${plural(k.chem.borrows, 'connection')}).`);
     }
-    notes.push('"Quiet" means no known messenger left on the map; electrical links and other signals remain.');
+    if (!hyp) notes.push('“Quiet” means no known messenger left on the map. Electrical links and other signals remain.');
     note.textContent = notes.join(' ').replaceAll('"Quiet"', '“Quiet”');
   }
 
   // The few colors in the picture right now, named on top of it.
-  function chips() {
-    const { k } = state, list = [['gold', 'Still talking']];
-    if (k.chem.lost) list.push(['lost', 'Gone quiet']);
-    if (k.chem.partial) list.push(['part', 'One of two messengers left']);
-    if (k.chem.borrows) list.push(['borrow', 'Only borrowed it']);
+  function chips(count, scope) {
+    const list = [['gold', scope === 'toMuscle' ? 'Background wiring' : 'Still talking']];
+    if (count.lost) list.push(['lost', 'Gone quiet']);
+    if (count.partial) list.push(['part', 'Partial loss']);
+    if (count.borrows) list.push(['borrow', 'Only borrowed it']);
     $('chips').replaceChildren(...list.map(([kind, words]) => el('li', { class: kind }, words)));
   }
 
@@ -246,7 +299,7 @@ async function start() {
       }, label)));
       real.replaceChildren(
         el('div', { class: 'real-head' }, el('h2', {}, 'Guess what ', el('i', {}, gene.id), ' does'), quizToggle),
-        el('p', {}, `Switching off ${gene.id} removes ${msg}. Before revealing: how many of the worm's 4,879 chemical links go quiet?`),
+        el('p', {}, `${gene.id} affects ${msg}. How many of the worm’s ${fmt(k.chem.total)} chemical links go quiet with this setting?`),
         buttons,
         el('p', { class: 'small' }, 'Pick an option to compare your hunch with both the connectome math and the real mutant experiment.'),
       );
@@ -273,7 +326,7 @@ async function start() {
     const tally = el('dl', { class: 'tally' });
     const add = (n, text) => tally.append(el('dt', {}, fmt(n)), el('dd', {}, text));
     add(k.neurons.lost, 'neurons lose their only messenger');
-    add(k.neurons.partial, 'neurons lose one and keep another');
+    add(k.neurons.partial, 'neurons keep some messenger function');
     if (k.neurons.borrows) {
       add(k.neurons.borrows, `${gene.borrowNote || 'neurons that only borrow it are also affected'} (${fmt(k.chem.borrows)} connections)`);
     }
@@ -301,6 +354,13 @@ async function start() {
     return n.nt.map(m => PATHWAY_NAMES[m.t] + (m.role === 'borrows' ? ' (borrowed)' : '') + (m.dim ? ' (faint or variable reading)' : '')).join(', ');
   }
 
+  function effectText(i) {
+    const e = state.effects[i];
+    if (e === 'partial' && state.allele === 'hypomorph') return 'keeps some messenger function';
+    return e === 'none' ? 'is unchanged' : EFFECT[e];
+  }
+  const switchLabel = () => `With ${state.gene.id} ${state.allele === 'hypomorph' ? 'mostly ' : ''}off`;
+
   function neuronPanel() {
     const i = state.selected, n = data.neurons[i], box = $('selected');
     const sends = data.chem.filter(e => e[0] === i).map(e => [e[1], e[2]]);
@@ -310,7 +370,7 @@ async function start() {
     box.replaceChildren(
       el('h2', {}, n.name),
       el('p', {}, `${n.type === 'inter' ? 'An' : 'A'} ${TYPE[n.type]}. Messenger: ${messengerText(n)}.`),
-      el('p', {}, state.gene ? el('b', {}, `With ${state.gene.id} off it ${state.effects[i] === 'none' ? 'is unchanged' : EFFECT[state.effects[i]]}.`) : 'Normal worm.'),
+      el('p', {}, state.gene ? el('b', {}, `${switchLabel()} it ${effectText(i)}.`) : 'Normal worm.'),
       el('p', { class: 'small' }, 'Number in brackets: size of the connection, in electron-microscope slices.'),
       ...partnerList('Sends chemical connections to', sends),
       ...partnerList('Receives chemical connections from', gets),
@@ -362,9 +422,9 @@ async function start() {
       if (only && state.effects[i] === 'none') return;
       const show = el('button', { type: 'button', class: 'link', onclick: () => { select(i); $('selected').scrollIntoView({ block: 'start' }); } }, n.name);
       body.append(el('tr', {}, el('th', { scope: 'row' }, show), el('td', {}, n.type === 'inter' ? 'interneuron' : n.type === 'pharynx' ? 'pharynx' : n.type),
-        el('td', {}, messengerText(n)), el('td', {}, EFFECT[state.effects[i]]), ...degree[i].map(d => el('td', {}, String(d)))));
+        el('td', {}, messengerText(n)), el('td', {}, effectText(i)), ...degree[i].map(d => el('td', {}, String(d)))));
     });
-    const head = el('tr', {}, ...['Neuron', 'Type', 'Messenger', state.gene ? `With ${state.gene.id} off` : 'Effect', 'Sends to', 'Receives from', 'Gap junctions'].map(t => el('th', { scope: 'col' }, t)));
+    const head = el('tr', {}, ...['Neuron', 'Type', 'Messenger', state.gene ? switchLabel() : 'Effect', 'Sends to', 'Receives from', 'Gap junctions'].map(t => el('th', { scope: 'col' }, t)));
     $('table').replaceChildren(el('table', {}, el('thead', {}, head), body));
   }
   $('tableBox').addEventListener('toggle', () => { if ($('tableBox').open) table(); });
@@ -384,6 +444,7 @@ async function start() {
     $('turnLeft').addEventListener('click', () => solid.turnBy(-0.35, 0));
     $('turnRight').addEventListener('click', () => solid.turnBy(0.35, 0));
   }
+  calm.addEventListener('change', animate);
   const resize = () => { layout(); redraw(); };
   let width = 0;
   new ResizeObserver(() => {

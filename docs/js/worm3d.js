@@ -313,12 +313,13 @@ export function createWorm3D(canvas, data, { onPick }) {
 
   let known = null, knownPick;
   function dress(state) {
-    if (known === state.effects && knownPick === state.selected) return;
-    known = state.effects; knownPick = state.selected;
-    const { effects, selected } = state;
+    const { effects } = state.overlay;
+    const { selected } = state;
+    if (known === effects && knownPick === selected) return;
+    known = effects; knownPick = selected;
     const count = [0, 0, 0, 0], hit = new Map(), codes = new Float32Array(data.chem.length);
     data.chem.forEach(([a, b], e) => {
-      const code = a < nN ? CODE[effects[a]] : 0;
+      const code = CODE[state.overlay.links[e]];
       codes[e] = selected === a ? 4 : selected === b ? 5 : code;
       count[code] += 1;
       if (code && b >= nN && hit.get(b) !== 1) hit.set(b, code);
@@ -351,10 +352,15 @@ export function createWorm3D(canvas, data, { onPick }) {
   renderer.shadowMap.autoUpdate = false;
   let tired = false, shade = false, sharp = Math.min(2, window.devicePixelRatio || 1);
   const resting = () => calm.matches || tired;
+  function rest() {
+    if (tired) return;
+    tired = true;
+    if (sharp > 0.75) { sharp = 0.75; layout(); }
+  }
   function draw(state) {
     last = state;
     if (!w || !seen || !state.effects.length) return;
-    const { progress = 1 } = state, still = resting(), now = performance.now(), took = now - stamp;
+    const { progress = 1 } = state, still = resting(), now = performance.now(), took = stamp ? now - stamp : 0;
     stamp = now;
     clock.value = still ? 0.9 : state.clock;
     turned.value = clamp((progress - 0.3) / 0.6, 0, 1);
@@ -366,10 +372,9 @@ export function createWorm3D(canvas, data, { onPick }) {
     renderer.shadowMap.needsUpdate = still || (shade = !shade);
     renderer.render(scene, camera);
     label(state.selected);
-    // Ten slow frames, not counting a few while the page starts, mean fewer pixels.
-    // A machine that still takes over 120 ms a frame gets a worm that holds still.
-    if (still || took > 3000) return;
-    slow = took > 42 ? slow + 1 : Math.max(0, slow - 2);
+    // Repeated quarter-second stalls get a faster fallback even on a CPU renderer.
+    if (still || document.hidden) return;
+    slow = took > 42 ? slow + (took > 250 ? 3 : 1) : Math.max(0, slow - 2);
     if (slow < 10) return;
     if (sharp <= 0.75) { tired = took > 120; slow = 0; }
     else {
@@ -420,7 +425,7 @@ export function createWorm3D(canvas, data, { onPick }) {
   });
   canvas.addEventListener('pointercancel', () => { grip = null; });
   canvas.addEventListener('pointerleave', () => { over = null; again(); });
-  new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; if (seen) again(); }).observe(canvas);
+  new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; if (!seen) stamp = 0; else again(); }).observe(canvas);
 
   function layout() {
     const box = canvas.getBoundingClientRect();
@@ -433,7 +438,7 @@ export function createWorm3D(canvas, data, { onPick }) {
     return THICK;
   }
   return {
-    draw, layout, position, resting,
+    draw, layout, position, resting, rest,
     look(where) { view.wantZoom = where === 'head' ? 1 : 0; view.wantYaw = -0.12; view.wantPitch = where === 'head' ? 0.95 : 0.86; again(); },
     turnBy(yaw, pitch) { view.wantYaw += yaw; view.wantPitch = clamp(view.wantPitch + pitch, 0.16, 1.5); again(); },
   };

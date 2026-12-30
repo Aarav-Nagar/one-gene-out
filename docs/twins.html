@@ -64,9 +64,9 @@ footer{margin-top:40px;padding-block:18px 36px;border-top:1px solid var(--rule);
 <div class="answer"><div class="actions"><button type="button" id="answer"></button><button type="button" class="plain" id="nextCase">Next case</button></div>
 <div id="explanation" role="status"></div></div></div></div>
 <section id="pair"><h2>Compare two genes by hand</h2><p class="lead">Two genes can do different jobs and still silence the same connections. Predict whether the two sets match, then follow a single neuron through the worm’s wiring table.</p>
-<div class="pick"><label>Specimen A<br><select id="a"></select></label><label>Specimen B<br><select id="b"></select></label><label>Allele model<br><select id="allele"><option value="null">Complete null (0% left)</option><option value="hypomorph">Partial loss (~30% left)</option></select></label>
+<div class="pick"><label>Specimen A<br><select id="a"></select></label><label>Specimen B<br><select id="b"></select></label><label>Allele model<br><select id="allele"><option value="null">Complete null (0% left)</option><option value="hypomorph">Partial loss (what if?)</option></select></label>
 <button type="button" id="same" disabled>Same set</button><button type="button" id="different" disabled>Different sets</button></div>
-<details class="small" style="margin-bottom:14px"><summary>Counting rule &amp; receptor caveat</summary><p>A connection is <strong>quiet</strong> when its sender loses every messenger listed for it, and <strong>partial</strong> when at least one messenger (or residual ~30% expression on multi-slice links in partial-loss mode) remains. Postsynaptic receptors that decide whether a signal excites or inhibits (e.g., GABA inhibiting body muscles via UNC-49 vs exciting gut muscles via EXP-1) are absent from this wiring table.</p></details>
+<details class="small" style="margin-bottom:14px"><summary>Counting rule &amp; receptor caveat</summary><p>A connection is <strong>quiet</strong> when its sender loses every messenger listed for it, and <strong>partial</strong> when a sender loses some messengers but keeps another. In the partial-loss example, a stronger reading on a multi-slice link also leaves some signal. This is a counting rule, not measured gene expression. Postsynaptic receptors that decide whether a signal excites or inhibits (e.g., GABA inhibiting body muscles via UNC-49 vs exciting gut muscles via EXP-1) are absent from this wiring table.</p></details>
 <div id="result"></div></section></main>
 <footer><p>How we count: a connection is quiet when its sending neuron loses every messenger listed for it, and partial when at least one messenger is left. Neurons that only take up a messenger are left out. Each directed connection counts once, whatever its number of synapses, and electrical links are not counted. These are model predictions for nine genes. The model tracks messenger loss and leaves out changes in development and behavior. A real specimen needs independent evidence.</p>
 <details><summary>Check the count yourself</summary><p>Compare <i>unc-25</i> and <i>unc-47</i>. Both remove GABA in this model. A sender that makes only GABA loses its messenger on every outgoing chemical link. A sender that also makes another messenger keeps that one, so those links count as partial. In the comparison, select a sender to see exactly which targets inherit its result.</p><p><a href="data/worm.json">Wiring and messengers JSON</a> · <a href="data/genes.json">Gene rules and observations JSON</a> · <a href="https://github.com/Aarav-Nagar/one-gene-out/blob/main/DETAILS.md#sources">Source versions and SHA-256 checksums</a></p></details>
@@ -179,12 +179,7 @@ reset();
 buttons.forEach((button,guess)=>button.onclick=()=>{
  const pair=[genes[$('a').value],genes[$('b').value]], allele=$('allele').value;
  const [a,b]=pair.map(g=>knockout(worm,g.removes,{allele}));
- const linkState=(res,g,i,w=2)=>{
-  const e=res.effects[i];
-  if(allele==='hypomorph'&&e==='partial'&&w<=1&&knockout(worm,g.removes,{allele:'null'}).effects[i]==='lost')return 'lost';
-  return e;
- };
- const shared=worm.chem.filter(([i,,w])=>linkState(a,pair[0],i,w)==='lost'&&linkState(b,pair[1],i,w)==='lost').length;
+ const shared=a.links.filter((e,idx)=>e==='lost'&&b.links[idx]==='lost').length;
  const diff=a.chem.lost+b.chem.lost-2*shared;
  const row=(label,x,y)=>'<tr><th scope="row">'+label+'</th><td>'+x+'</td><td>'+y+'</td></tr>';
  $('result').innerHTML='<p id="verdict" role="status">'+(guess===Number(diff>0)?'Correct. ':'Check your prediction. ')+shared+' quiet links in common, '+diff+' differing out of '+worm.chem.length+(allele==='hypomorph'?' (partial-loss mode: weak 1-slice or faint links fail)':'')+'.</p><table><tr><th>Model</th><th>'+pair[0].id+'</th><th>'+pair[1].id+'</th></tr>'+row('Quiet links',a.chem.lost,b.chem.lost)+row('Partial losses',a.chem.partial,b.chem.partial)+row('Quiet only here',a.chem.lost-shared,b.chem.lost-shared)+row('Quiet to muscle',a.toMuscle.lost,b.toMuscle.lost)+'</table><p>'+pair.map(g=>g.id+' helps '+(g.action==='load'?'load into vesicles':'make')+' the following messenger(s): '+joinNames(g.removes)).join('. ')+'. '+(diff?'Try unc-25 against unc-47 as a control.':a.chem.partial!==b.chem.partial?'Same quiet set, different partial losses.':'Matching quiet sets do not establish matching biology; '+(['cha-1','unc-17'].includes(pair[0].id)?'complete loss is lethal soon after hatching.':'check residual release and postsynaptic receptors.'))+'</p>';
@@ -198,10 +193,10 @@ buttons.forEach((button,guess)=>button.onclick=()=>{
  chart.append(contrast);
  $('verdict').after(chart);
  const affected=new Map();
- for (const [i,j] of worm.chem){
-   if (![a.effects[i],b.effects[i]].some(x=>x==='lost'||x==='partial')) continue;
+ for (const [index,[i,j]] of worm.chem.entries()){
+   if (![a.links[index],b.links[index]].some(x=>x==='lost'||x==='partial')) continue;
    if(!affected.has(i))affected.set(i,[]);
-   affected.get(i).push(j);
+   affected.get(i).push({j,index});
  }
  const names=[...worm.neurons.map(n=>n.name),...worm.muscles,...worm.others];
  const labels={lost:'quiet',partial:'partial loss',none:'unaffected',borrows:'uptake only'};
@@ -211,10 +206,13 @@ buttons.forEach((button,guess)=>button.onclick=()=>{
  const senders=[...affected.keys()].sort((i,j)=>Number(a.effects[i]===b.effects[i])-Number(a.effects[j]===b.effects[j])||affected.get(j).length-affected.get(i).length);
  for(const i of senders)$('sender').add(new Option(names[i]+' · '+affected.get(i).length,i));
  function trace(){
-   const i=Number($('sender').value),targets=affected.get(i).map(j=>names[j]);
+   const i=Number($('sender').value),edges=affected.get(i);
    const messengers=worm.neurons[i].nt.map(m=>joinNames([m.t])+(m.role==='makes'?'':' (uptake)')).join(', ');
-   $('trace').textContent=names[i]+' → '+targets[0]+'. Listed for '+names[i]+': '+messengers+'. '+pair.map((g,k)=>g.id+' → '+labels[[a,b][k].effects[i]]).join(' · ')+'. All '+targets.length+' of its outgoing links get the same result, because they share this sender.';
-   $('targets').textContent=targets.join(', ');
+   const label=index=>pair.map((g,k)=>g.id+' → '+labels[[a,b][k].links[index]]).join(' · ');
+   const mixed=edges.some(e=>label(e.index)!==label(edges[0].index));
+   $('trace').textContent=names[i]+' → '+names[edges[0].j]+'. Listed for '+names[i]+': '+messengers+'. '+label(edges[0].index)+
+     (mixed?'. The result varies by link. Open the target list to compare.':'. All '+edges.length+' outgoing links have this result.');
+   $('targets').textContent=edges.map(({j,index})=>names[j]+(mixed?' ('+label(index)+')':'')).join(', ');
  }
  $('sender').onchange=trace;
  if(senders.length)trace();else panel.hidden=true;

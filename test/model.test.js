@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { compare, cutSet, knockout, mulberry32, neuronEffect, routeCounter } from '../docs/js/model.js';
+import { compare, cutSet, knockout, mulberry32, neuronEffect, routeCounter, wiringOverlay } from '../docs/js/model.js';
 
 const read = name => JSON.parse(readFileSync(new URL(`../docs/data/${name}.json`, import.meta.url), 'utf8'));
 const data = read('worm');
@@ -81,6 +81,31 @@ test('partial-loss hypomorph model keeps multi-slice strong links partial and dr
 function toy(types, edges, muscles = 0) {
   return { neurons: types.map(type => ({ type, nt: [] })), muscles: new Array(muscles).fill('m'), chem: edges.map(([a, b]) => [a, b, 1]), gap: [] };
 }
+
+test('all nine genes use the same per-link rule for the map, totals and target comparison', () => {
+  for (const allele of ['null', 'hypomorph']) {
+    for (const g of genes.genes) {
+      const k = knockout(data, g.removes, { allele });
+      const all = wiringOverlay(data, k, 'chem'), muscle = wiringOverlay(data, k, 'toMuscle');
+      for (const effect of ['lost', 'partial', 'borrows']) {
+        assert.equal(all.links.filter(e => e === effect).length, k.chem[effect]);
+        assert.equal(muscle.links.filter(e => e === effect).length, k.toMuscle[effect]);
+      }
+      data.chem.forEach(([, b], i) => {
+        const isMuscle = b >= data.neurons.length && b < data.neurons.length + data.muscles.length;
+        assert.equal(muscle.links[i], isMuscle ? all.links[i] : 'none');
+      });
+    }
+    const [gaba, glu] = ['gaba', 'glu'].map(t => knockout(data, [t], { allele }));
+    assert.ok(gaba.chem.lost < glu.chem.lost && gaba.toMuscle.lost > glu.toMuscle.lost);
+  }
+});
+
+test('two outputs from one partially affected sender can differ', () => {
+  const mini = { neurons: [{ nt: [{ t: 'gaba', role: 'makes' }] }], muscles: ['x', 'y'], chem: [[0, 1, 1], [0, 2, 4]], gap: [] };
+  assert.deepEqual(knockout(mini, ['gaba'], { allele: 'hypomorph' }).links, ['lost', 'partial']);
+  assert.deepEqual(knockout(mini, ['gaba']).links, ['lost', 'lost']);
+});
 
 test('route counting on a hand-checked case', () => {
   // 0 sensory, 1 and 2 interneurons, 3 motor. Routes: 0-3, 0-1-3, 0-1-2-3.

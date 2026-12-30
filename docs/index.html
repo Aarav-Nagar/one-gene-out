@@ -17,7 +17,7 @@
   <canvas id="elle" role="img" aria-label="Elle, a cartoon worm, standing in a lit dish of agar behind a box of switches"></canvas>
   <div class="words">
     <h1>One Gene Out</h1>
-    <p id="intro">302 mapped neurons of the worm <i>C.&nbsp;elegans</i>. See which messages stop when one gene breaks.</p>
+    <p id="intro">302 neurons in one <i>C.&nbsp;elegans</i> worm. <a href="#wiring">Which switch quiets more links to muscle?</a></p>
     <p class="result" id="result" role="status">Loading the wiring map…</p>
   </div>
   <div class="perch" aria-hidden="true"></div>
@@ -34,9 +34,19 @@
       <h2>Her real wiring</h2>
       <div class="allele-bar" role="group" aria-label="How much of the gene still works">
         <label><input type="radio" name="allele" value="null" checked> Gene fully off</label>
-        <label><input type="radio" name="allele" value="hypomorph"> Gene mostly off</label>
+        <label><input type="radio" name="allele" value="hypomorph"> Gene mostly off (what if?)</label>
       </div>
       <details class="more"><summary>What counts as quiet?</summary><p class="note" id="note"></p></details>
+      <div id="comparison" hidden>
+        <div class="compare-tools">
+          <span role="group" aria-label="Count and highlight connections">
+            <button type="button" id="everyLink" aria-pressed="true">All links</button><button type="button" id="muscleLinks" aria-pressed="false">To muscle</button>
+          </span>
+          <label>Compare <i id="activeGene"></i> with <select id="otherGene" aria-label="Second gene"></select></label>
+          <button type="button" id="swap">Swap</button>
+        </div>
+        <p id="finding" role="status"></p>
+      </div>
     </div>
       <figure class="view" id="wholeFig">
         <div class="stage">
@@ -64,10 +74,10 @@
       <ul class="key" aria-label="Key">
         <li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="4.5" class="k-none"/></svg>Unchanged neuron</li>
         <li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" class="k-lost"/><path d="M6 14 14 6" class="k-slash"/></svg>Loses its only messenger</li>
-        <li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" class="k-part"/><path d="M10 3a7 7 0 0 1 0 14z" class="k-half"/></svg>Loses one, keeps another</li>
+        <li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" class="k-part"/><path d="M10 3a7 7 0 0 1 0 14z" class="k-half"/></svg>Keeps some messenger function</li>
         <li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" class="k-borrow"/></svg>Only borrows the messenger</li>
         <li><svg viewBox="0 0 28 20" aria-hidden="true"><path d="M1 10H27" class="k-eLost"/></svg>Connection left without a messenger</li>
-        <li><svg viewBox="0 0 28 20" aria-hidden="true"><path d="M1 10H27" class="k-ePart"/></svg>Connection with one of two left</li>
+        <li><svg viewBox="0 0 28 20" aria-hidden="true"><path d="M1 10H27" class="k-ePart"/></svg>Partial loss</li>
         <li><svg viewBox="0 0 28 20" aria-hidden="true"><path d="M1 10H27" class="k-eBorrow"/></svg>Connection from a borrower</li>
         <li><svg viewBox="0 0 28 20" aria-hidden="true"><path d="M1 10H27" class="k-eOut"/></svg>Chosen neuron sends</li>
         <li><svg viewBox="0 0 28 20" aria-hidden="true"><path d="M1 10H27" class="k-eIn"/></svg>Chosen neuron receives</li>
@@ -134,7 +144,7 @@
       <li>The map comes from very few worms, and parts are estimates. The authors filled gaps by extrapolation: 45% of neuron-to-muscle connections and 3.6% of neuron-to-neuron ones outside the feeding pump were added that way.</li>
       <li>Messengers that drift to cells without a synapse, and the small protein signals called neuropeptides, are missing.</li>
       <li>A mutant grows up without the gene from the start, and its nervous system may compensate. This picture cannot.</li>
-      <li>Faint or variable messenger readings count the same as strong ones.</li>
+      <li>With a gene fully off, faint or variable readings count the same as strong ones. Partial loss uses a separate illustrative rule.</li>
       <li>This is a teaching model of a worm. It says nothing about treating any human disease.</li>
     </ul>
   </section>

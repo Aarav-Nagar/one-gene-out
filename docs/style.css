@@ -88,6 +88,26 @@ button.link:active { transform: none; }
 .options { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 28px; margin-bottom: 14px; }
 .options h2 { margin: 0; font-size: clamp(1.7rem, 3vw, 2.6rem); letter-spacing: -.035em; color: #ffe9c2; }
 .options .allele-bar { margin: 0; }
+#intro a { color: inherit; }
+#comparison { width: 100%; margin-top: 10px; }
+.compare-tools, .compare-tools > span { display: flex; flex-wrap: wrap; align-items: center; }
+.compare-tools { column-gap: 14px; row-gap: 8px; }
+.compare-tools button, .compare-tools select {
+  min-height: 42px; padding: 6px 13px; font: 700 1rem Atkinson, sans-serif;
+  border: 1px solid #507274; border-radius: 7px; box-shadow: none; color: #f4e8cf; background: #11343a; cursor: pointer;
+}
+.compare-tools button:hover, .compare-tools select:hover { background: #185259; }
+.compare-tools button[aria-pressed=true] { color: var(--ink); background: var(--sun); border-color: var(--sun); }
+.compare-tools span button:first-child { border-radius: 7px 0 0 7px; }
+.compare-tools span button:last-child { border-radius: 0 7px 7px 0; }
+.compare-tools :focus-visible { outline-color: white; }
+#finding { margin: 10px 0 0; line-height: 1.35; color: #c1d6d3; }
+#finding b { color: #ff94bc; }
+@media (max-width: 430px) {
+  .compare-tools { column-gap: 8px; }
+  .compare-tools button, .compare-tools select { padding-inline: 9px; }
+  .compare-tools label { font-size: .94rem; }
+}
 .result { line-height: 1.16; font-weight: 700; letter-spacing: -0.025em; margin: 0; text-wrap: balance; }
 .note { margin: 2px 0 4px; font-size: 0.95rem; max-width: 90ch; }
 .more summary { display: inline-block; font-size: 0.92rem; color: var(--soft); text-decoration: underline dotted; text-underline-offset: 0.2em; }

@@ -35,6 +35,9 @@ export function knockout(data, removed, { allele = 'null', minSynapses = 1 } = {
   const toNeuron = zero();
   const toMuscle = zero();
   const toOther = zero();
+  // Keep the classifications in the original edge order. In the partial-loss
+  // scenario two outputs from the same cell can have different fates.
+  const links = [];
   for (const [a, b, w = 2] of data.chem) {
     const kind = b < nN ? toNeuron : b < nN + nM ? toMuscle : toOther;
     chem.total += 1;
@@ -43,9 +46,24 @@ export function knockout(data, removed, { allele = 'null', minSynapses = 1 } = {
     if (allele === 'hypomorph' && e === 'partial' && w <= minSynapses && neuronEffect(data.neurons[a], removed, { allele: 'null' }) === 'lost') {
       e = 'lost';
     }
+    links.push(e);
     if (e !== 'none') { chem[e] += 1; kind[e] += 1; }
   }
-  return { effects, neurons, chem, toNeuron, toMuscle, toOther, gapTotal: data.gap.length, allele };
+  return { effects, links, neurons, chem, toNeuron, toMuscle, toOther, gapTotal: data.gap.length, allele };
+}
+
+/** Only the overlay changes when focusing on direct muscle connections.
+ * The full experiment remains available to the table and neuron inspector. */
+export function wiringOverlay(data, result, target) {
+  if (target !== 'toMuscle') return { links: result.links, effects: result.effects };
+  const lo = data.neurons.length, hi = lo + data.muscles.length;
+  const effects = Array(lo).fill('none');
+  const links = data.chem.map(([a, b], i) => {
+    if (b < lo || b >= hi) return 'none';
+    if (a < lo) effects[a] = result.effects[a];
+    return result.links[i];
+  });
+  return { links, effects };
 }
 
 /** Returns count(cut): the number of simple directed paths of 1..maxLen chemical

@@ -329,7 +329,8 @@ export function createMap(canvas, data, { kind, onPick }) {
   function draw(state) {
     const ctx = canvas.getContext('2d');
     if (!w || !state.effects.length) return;
-    const { effects, selected, showGaps, progress = 1, clock = 0 } = state;
+    const { selected, showGaps, progress = 1, clock = 0 } = state;
+    const { effects, links } = whole ? state.overlay : state.k;
     ctx.clearRect(0, 0, w, h);
     if (!bodyLayer) bodyLayer = makeLayer(drawBody);
     ctx.drawImage(bodyLayer, 0, 0, w, h);
@@ -340,7 +341,7 @@ export function createMap(canvas, data, { kind, onPick }) {
       const hitMuscle = new Map();
       data.chem.forEach(([a, b], i) => {
         if (!paths[i]) return;
-        const e = a < nN ? effects[a] : 'none';
+        const e = links[i];
         groups[e === 'none' ? 'quiet' : e].push(i);
         if (e !== 'none' && b >= nN && hitMuscle.get(b) !== 'lost') hitMuscle.set(b, e);
       });
